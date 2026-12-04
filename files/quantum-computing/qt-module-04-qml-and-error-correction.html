@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 04 · Quantum Machine Learning and Quantum Error Correction</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+
+<!-- MathJax 3: configured before the library loads -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      macros: {
+        ket: ['{\\left|#1\\right\\rangle}', 1],
+        bra: ['{\\left\\langle #1\\right|}', 1],
+        braket: ['{\\left\\langle #1\\middle|#2\\right\\rangle}', 2],
+        Tr: '{\\operatorname{Tr}}'
+      }
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    --ink: #1b2235;
+    --ink-2: #48526e;
+    --paper: #f5f6fb;
+    --card: #ffffff;
+    --rule: #d8dcee;
+    --indigo: #3a48c8;
+    --indigo-deep: #27319a;
+    --indigo-soft: #eceefc;
+    --teal: #0f6f68;
+    --teal-soft: #e5f4f1;
+    --amber: #9a4a07;
+    --amber-soft: #fcf1dc;
+    --ok: #166534;
+    --ok-soft: #e4f5e9;
+    --bad: #b01c1c;
+    --bad-soft: #fde8e8;
+    --code-bg: #0f172a;
+    --code-bar: #1e293b;
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    margin: 0;
+  }
+  .skip-link { position: absolute; left: -999px; top: 0; background: var(--indigo); color: #fff; padding: .5rem 1rem; z-index: 50; }
+  .skip-link:focus { left: .5rem; top: .5rem; }
+
+  /* ---------- Header ---------- */
+  .masthead { background: var(--indigo-deep); color: #fff; }
+  .masthead .inner { max-width: 74rem; margin: 0 auto; padding: 2.75rem 1.5rem 2.5rem; }
+  .masthead .course-tag { font-family: system-ui, sans-serif; font-size: .9rem; color: #c9cffa; margin: 0 0 .75rem; }
+  .masthead h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.15; font-weight: 700; margin: 0 0 1rem; max-width: 22ch; letter-spacing: -0.01em; }
+  .masthead p.lede { max-width: 62ch; color: #e3e6ff; margin: 0; }
+
+  /* ---------- Layout ---------- */
+  .shell { max-width: 74rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  .toc { font-family: system-ui, sans-serif; font-size: .92rem; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: .4rem .75rem; color: var(--ink-2); text-decoration: none; border-left: 3px solid var(--rule); }
+  .toc a:hover, .toc a:focus-visible { color: var(--indigo-deep); border-left-color: var(--indigo); background: var(--indigo-soft); outline: none; }
+  .toc .toc-title { font-weight: 600; color: var(--ink); margin: 0 0 .5rem; }
+  @media (min-width: 1024px) {
+    .toc { position: sticky; top: 1.5rem; align-self: start; }
+  }
+  .content { min-width: 0; max-width: 52rem; }
+
+  /* ---------- Typography (scoped so Tailwind preflight cannot override) ---------- */
+  .course h2 { font-size: 1.85rem; line-height: 1.25; font-weight: 700; margin: 3.5rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--indigo); letter-spacing: -0.005em; }
+  .course h2 .sec-num { color: var(--indigo); margin-right: .5rem; }
+  .course h3 { font-size: 1.3rem; line-height: 1.3; font-weight: 600; margin: 2.25rem 0 .6rem; }
+  .course h4 { font-size: 1.08rem; font-weight: 600; margin: 1.5rem 0 .4rem; }
+  .course p { margin: 0 0 1rem; max-width: 68ch; }
+  .course ul, .course ol { margin: 0 0 1rem; padding-left: 1.4rem; max-width: 68ch; }
+  .course ul { list-style: disc; }
+  .course ol { list-style: decimal; }
+  .course li { margin-bottom: .35rem; }
+  .course a { color: var(--indigo-deep); }
+  .course code { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .86em; background: var(--indigo-soft); padding: .08em .35em; border-radius: 4px; }
+  .course pre code { background: none; padding: 0; font-size: inherit; }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .25rem 0; }
+
+  /* ---------- Callouts ---------- */
+  .callout { background: var(--indigo-soft); border-left: 5px solid var(--indigo); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem .6rem; margin: 1.5rem 0; }
+  .callout .callout-title { font-family: system-ui, sans-serif; font-weight: 700; font-size: .98rem; margin: 0 0 .5rem; color: var(--indigo-deep); }
+  .callout.note { background: var(--teal-soft); border-left-color: var(--teal); }
+  .callout.note .callout-title { color: var(--teal); }
+  .callout.warn { background: var(--amber-soft); border-left-color: var(--amber); }
+  .callout.warn .callout-title { color: var(--amber); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0 1.5rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+  .course table { border-collapse: collapse; width: 100%; font-size: .95rem; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .course th, .course td { text-align: left; padding: .6rem .85rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .course th { background: var(--indigo-soft); color: var(--indigo-deep); font-weight: 600; }
+  .course tr:last-child td { border-bottom: none; }
+
+  /* ---------- ASCII diagrams ---------- */
+  figure.diagram { margin: 1.25rem 0 1.5rem; }
+  figure.diagram pre { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; line-height: 1.35; color: var(--ink); margin: 0; }
+  figure.diagram figcaption { font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); margin-top: .5rem; }
+
+  /* ---------- Details / solutions ---------- */
+  .problem { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem 1.25rem; margin: 1.5rem 0; }
+  .problem h3 { margin-top: 0; }
+  .course details.solution { border: 1px solid var(--indigo); border-radius: 8px; margin-top: 1rem; background: #fbfbff; }
+  .course details.solution > summary { cursor: pointer; padding: .7rem 1rem; font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); list-style: none; }
+  .course details.solution > summary::-webkit-details-marker { display: none; }
+  .course details.solution > summary::before { content: '+'; display: inline-block; width: 1.4rem; font-weight: 700; }
+  .course details.solution[open] > summary::before { content: '\2212'; }
+  .course details.solution > summary:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 8px; }
+  .course details.solution .solution-body { padding: .25rem 1.25rem 1rem; border-top: 1px solid var(--rule); }
+  .deep-dive { background: var(--teal-soft); border-left: 5px solid var(--teal); border-radius: 0 8px 8px 0; padding: .9rem 1.2rem .4rem; margin: 1.25rem 0 .25rem; }
+  .deep-dive h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--teal); }
+
+  /* ---------- Code ---------- */
+  figure.codeblock { margin: 1.5rem 0 1rem; border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+  figure.codeblock figcaption { display: flex; justify-content: space-between; align-items: center; background: var(--code-bar); color: #cbd5e1; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; padding: .45rem .9rem; }
+  figure.codeblock button.copy { font-family: system-ui, sans-serif; font-size: .78rem; background: transparent; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: .2rem .65rem; cursor: pointer; }
+  figure.codeblock button.copy:hover { background: #334155; }
+  figure.codeblock button.copy:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+  figure.codeblock pre { margin: 0; padding: 1rem 1.1rem 1.2rem; overflow-x: auto; color: #e2e8f0; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.6; tab-size: 4; }
+  .tk-c { color: #94a3b8; font-style: italic; }
+  .tk-k { color: #c4b5fd; }
+  .tk-s { color: #86efac; }
+  .tk-n { color: #fdba74; }
+  .tk-b { color: #7dd3fc; }
+  .tk-f { color: #93c5fd; }
+  .tk-d { color: #f9a8d4; }
+
+  .breakdown { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.25rem .5rem; margin: 0 0 2rem; }
+  .breakdown h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--indigo-deep); }
+  .breakdown dl { margin: 0; }
+  .breakdown .row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .25rem 1.25rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+  .breakdown .row:first-of-type { border-top: none; }
+  .breakdown dt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; color: var(--indigo-deep); overflow-wrap: anywhere; line-height: 1.5; }
+  .breakdown dd { margin: 0; font-size: .98rem; line-height: 1.6; }
+  @media (max-width: 720px) { .breakdown .row { grid-template-columns: 1fr; } }
+
+  /* ---------- Exercise ---------- */
+  .exercise { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+  .btn { font-family: system-ui, sans-serif; font-weight: 600; font-size: .95rem; background: var(--indigo); color: #fff; border: none; border-radius: 8px; padding: .65rem 1.2rem; cursor: pointer; }
+  .btn:hover { background: var(--indigo-deep); }
+  .btn:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+  .btn.secondary { background: var(--card); color: var(--indigo-deep); border: 2px solid var(--indigo); }
+  .btn.secondary:hover { background: var(--indigo-soft); }
+  #reveal-panel { margin-top: 1.25rem; }
+
+  /* ---------- Quiz ---------- */
+  .q-card { border: 1px solid var(--rule); background: var(--card); border-radius: 10px; padding: 1.1rem 1.4rem 1.3rem; margin: 0 0 1.5rem; }
+  .q-card legend { font-weight: 600; padding: 0 .4rem; max-width: 100%; }
+  .q-stem { margin: .25rem 0 .9rem; }
+  .q-option { display: flex; gap: .75rem; align-items: flex-start; border: 2px solid var(--rule); border-radius: 8px; padding: .6rem .9rem; margin-bottom: .55rem; cursor: pointer; font-family: system-ui, sans-serif; font-size: .98rem; line-height: 1.5; background: #fff; }
+  .q-option:hover { border-color: var(--indigo); }
+  .q-option input { margin-top: .3rem; accent-color: var(--indigo); }
+  .q-option:focus-within { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .q-option.is-correct { border-color: var(--ok); background: var(--ok-soft); }
+  .q-option.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q-actions { margin-top: .9rem; }
+  .q-explain { margin-top: 1rem; border-radius: 8px; padding: .8rem 1.1rem .4rem; border: 2px solid transparent; }
+  .q-explain:empty { display: none; }
+  .q-explain.is-correct { background: var(--ok-soft); border-color: var(--ok); }
+  .q-explain.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .q-explain.is-warn { background: var(--amber-soft); border-color: var(--amber); }
+  .q-verdict { font-family: system-ui, sans-serif; font-weight: 700; margin-bottom: .4rem !important; }
+  .q-explain.is-correct .q-verdict { color: var(--ok); }
+  .q-explain.is-wrong .q-verdict { color: var(--bad); }
+  #score { font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); }
+
+  footer.page-foot { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1.25rem; font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); }
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to module content</a>
+
+<header class="masthead">
+  <div class="inner">
+    <p class="course-tag">QT-03 &amp; 04: Quantum Programming and Technologies Lab</p>
+    <h1>Module 04: Quantum Machine Learning and Quantum Error Correction</h1>
+    <p class="lede">Two ideas decide whether near-term quantum computers are useful: whether a parametrised circuit can be trained, and whether errors can be corrected faster than they accumulate. You will train a quantum classifier, measure when training stalls, and then build and analyse working error-correcting codes.</p>
+  </div>
+</header>
+
+<div class="shell">
+<div class="lg:grid lg:gap-10 pt-8" style="grid-template-columns: 14rem minmax(0, 1fr);">
+
+  <nav class="toc mb-8 lg:mb-0" aria-label="Module sections">
+    <p class="toc-title">In this module</p>
+    <ol>
+      <li><a href="#s1">1. Core definitions and prerequisites</a></li>
+      <li><a href="#s2">2. Concept deep-dive</a></li>
+      <li><a href="#s3">3. Solved analytical problems</a></li>
+      <li><a href="#s4">4. Programming lab</a></li>
+      <li><a href="#s5">5. Coding challenge</a></li>
+      <li><a href="#s6">6. Knowledge check</a></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="content course">
+
+    <div class="callout note">
+      <p class="callout-title">Learning outcomes</p>
+      <ul>
+        <li>Build and train a variational quantum classifier with exact parameter-shift gradients, and compare a quantum kernel with a classical one.</li>
+        <li>Measure barren plateaus and explain how circuit width, depth and cost locality control gradient size.</li>
+        <li>Explain how quantum codes get around no-cloning and continuous errors, and simulate the three-qubit bit-flip code and the Steane code.</li>
+        <li>Compute logical error rates and see the threshold behaviour that makes error correction work.</li>
+      </ul>
+      <p><strong>Environment:</strong> Python 3.10 or newer with <code>numpy</code> and <code>matplotlib</code>. Labs 4.1 to 4.5 and the challenge are pure NumPy, each with a small simulator written inside the script. Lab 4.1b needs <code>pennylane</code> and Lab 4.4b needs <code>qiskit</code>; both are optional framework versions of a NumPy lab.</p>
+    </div>
+
+    <!-- =====================================================  1  -->
+    <section id="s1" aria-labelledby="s1-h">
+      <h2 id="s1-h"><span class="sec-num">1</span>Core definitions and prerequisites</h2>
+
+      <p><strong>Prerequisites.</strong> Modules 01 to 03 (circuits, noise, expectation values, shot statistics), the chain rule, supervised learning vocabulary (loss, training and test sets), and mod-2 arithmetic for the stabilizer section.</p>
+
+      <div class="callout">
+        <p class="callout-title">Definition: parametrised circuits and variational models</p>
+        <p>A parametrised quantum circuit prepares $\ket{\psi(\boldsymbol\theta)}=U(\boldsymbol\theta)\ket{0}$. A model outputs an expectation value, and training minimises a loss over the parameters:</p>
+        $$f(\boldsymbol\theta;x)=\bra{\psi(\boldsymbol\theta;x)}\,O\,\ket{\psi(\boldsymbol\theta;x)},\qquad \mathcal{L}(\boldsymbol\theta)=\frac1m\sum_{i=1}^m\big(f(\boldsymbol\theta;x_i)-y_i\big)^2.$$
+        <p><strong>Data encoding.</strong> <em>Angle encoding</em> writes a feature into a rotation, $x\mapsto R_Y(x)$, using one qubit per feature. <em>Amplitude encoding</em> stores $2^n$ features in the amplitudes of $n$ qubits but needs a deep state-preparation circuit. <em>Data re-uploading</em> repeats the encoding between trainable layers, which makes the model more expressive.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: the parameter-shift rule</p>
+        <p>If a parameter enters through a gate $e^{-i\theta P/2}$ with $P$ a Pauli operator (so $P^2=I$), then</p>
+        $$\frac{\partial f}{\partial\theta}=\frac12\Big[f\big(\theta+\tfrac\pi2\big)-f\big(\theta-\tfrac\pi2\big)\Big].$$
+        <p>This is exact, not a finite-difference approximation. It needs two extra circuit evaluations per parameter and only expectation values, so it runs on hardware.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: quantum kernels</p>
+        <p>A feature map sends data to a state $\ket{\phi(x)}$. The fidelity kernel is</p>
+        $$k(x,x')=\big|\braket{\phi(x)}{\phi(x')}\big|^2,$$
+        <p>and its Gram matrix $K_{ij}=k(x_i,x_j)$ is symmetric positive semidefinite. Classical kernel methods then take over; for example kernel ridge regression gives $f(x)=\sum_i\alpha_i\,k(x_i,x)$ with $\boldsymbol\alpha=(K+\lambda I)^{-1}\mathbf y$.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: barren plateaus</p>
+        <p>A <em>barren plateau</em> is a region where the gradient of the cost is exponentially small in the number of qubits, so $\mathrm{Var}[\partial_\theta\mathcal{L}]\sim b^{-n}$ with $b>1$. McClean et al. (2018) showed this for random deep circuits. Later work showed that <em>global</em> costs (observables acting on all qubits) plateau even for shallow circuits, while <em>local</em> costs with shallow circuits do not (Cerezo et al., 2021).</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: quantum error-correcting codes</p>
+        <p>Errors cannot be fixed by copying (the no-cloning theorem), so information is spread across entangled qubits. The <strong>three-qubit bit-flip code</strong> encodes</p>
+        $$\ket{0_L}=\ket{000},\quad\ket{1_L}=\ket{111},\qquad \alpha\ket{0}+\beta\ket{1}\ \mapsto\ \alpha\ket{000}+\beta\ket{111}.$$
+        <p>Measuring the parities $Z_1Z_2$ and $Z_2Z_3$ (the <em>stabilizers</em>) yields a syndrome that identifies a single bit flip without revealing $\alpha,\beta$:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Error</th><th>$Z_1Z_2$</th><th>$Z_2Z_3$</th><th>Correction</th></tr></thead>
+            <tbody>
+              <tr><td>none</td><td>$+1$</td><td>$+1$</td><td>none</td></tr>
+              <tr><td>$X_1$</td><td>$-1$</td><td>$+1$</td><td>$X_1$</td></tr>
+              <tr><td>$X_2$</td><td>$-1$</td><td>$-1$</td><td>$X_2$</td></tr>
+              <tr><td>$X_3$</td><td>$+1$</td><td>$-1$</td><td>$X_3$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: stabilizer codes and the $[[n,k,d]]$ notation</p>
+        <p>A stabilizer code is the common $+1$ eigenspace of an abelian group $\mathcal{S}$ of Pauli operators with $-I\notin\mathcal{S}$. An $[[n,k,d]]$ code stores $k$ logical qubits in $n$ physical qubits and has distance $d$: the smallest weight of a Pauli operator that maps one codeword to another. It corrects any error on up to $t=\lfloor(d-1)/2\rfloor$ qubits. The general condition for a set of errors $\{E_a\}$ to be correctable (Knill&ndash;Laflamme) is $P\,E_a^\dagger E_b\,P=c_{ab}P$, where $P$ projects onto the code space.</p>
+        <p>Because any single-qubit error is a combination of $I,X,Y,Z$, correcting these four <em>Pauli</em> errors corrects all single-qubit errors, including continuous rotations. Measuring the syndrome projects the error onto one of the Paulis. The <strong>Steane code</strong> is the $[[7,1,3]]$ code built from the classical Hamming $[7,4,3]$ code.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: logical error rate and threshold</p>
+        <p>Let $p$ be the physical error probability. If encoding reduces the failure probability to $p_L(p)$, the code <em>helps</em> only where $p_L<p$. For the three-qubit bit-flip code under independent bit flips,</p>
+        $$p_L=3p^2(1-p)+p^3=3p^2-2p^3,$$
+        <p>which is smaller than $p$ exactly when $p<\tfrac12$. The <em>threshold theorem</em> says that, for realistic noise models below a threshold error rate $p_{\rm th}$, concatenating or growing codes makes the logical error rate arbitrarily small with only polylogarithmic overhead.</p>
+      </div>
+
+      <div class="callout warn">
+        <p class="callout-title">Warning: separate the claims you can and cannot make</p>
+        <p>The labs show that a small quantum model can classify data and that a quantum kernel can match a classical one. They do <em>not</em> show a quantum advantage: provable separations exist only for specially constructed problems, and practical obstacles (data loading, shot noise, barren plateaus, classical "dequantised" algorithms) are real. Error <em>correction</em> is also different from the error <em>mitigation</em> of Module 02: correction uses redundancy to remove errors during the computation, and it needs far more qubits than are available today.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================  2  -->
+    <section id="s2" aria-labelledby="s2-h">
+      <h2 id="s2-h"><span class="sec-num">2</span>Concept deep-dive</h2>
+
+      <h3>2.1 The anatomy of a quantum machine-learning model</h3>
+      <figure class="diagram">
+<pre>
+        ┌────────────┐   ┌────────────────┐   ┌──────────────┐   ┌───────────────┐
+ x ───▶ │  ENCODING  │─▶ │ TRAINABLE      │─▶ │ MEASUREMENT  │─▶ │  f(θ; x)      │──┐
+        │  RY(x)     │   │ ANSATZ  U(θ)   │   │ ⟨O⟩ from     │   │  → loss L(θ)  │  │
+        └────────────┘   └────────────────┘   │ N shots      │   └───────────────┘  │
+              ▲                  ▲            └──────────────┘                      │
+              │                  │      θ ← θ - η ∇L (parameter shift)              │
+              │                  └──────────────────────────────────────────────────┘
+        data re-uploading         classical optimiser (Adam, gradient descent)
+</pre>
+        <figcaption>The quantum device only evaluates expectation values; every update of $\boldsymbol\theta$ happens on a classical computer.</figcaption>
+      </figure>
+
+      <h3>2.2 Why the parameter-shift rule is exact</h3>
+      <p>If $\theta$ enters through $e^{-i\theta P/2}$ with $P^2=I$, the generator has eigenvalues $\pm\tfrac12$, so the model is a trigonometric polynomial of frequency one in $\theta$:</p>
+      $$f(\theta)=a+b\cos\theta+c\sin\theta.$$
+      <p>Then $f(\theta+\tfrac\pi2)-f(\theta-\tfrac\pi2)=-2b\sin\theta+2c\cos\theta=2f'(\theta)$, which proves the rule. Gates with more than two distinct generator eigenvalues need extended shift rules with more terms. Also note the cost: gradient estimation takes $2K$ circuit evaluations for $K$ parameters, each with its own shot noise.</p>
+
+      <h3>2.3 Quantum kernels in context</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Approach</th><th>What the quantum computer does</th><th>Main difficulty</th></tr></thead>
+          <tbody>
+            <tr><td>Variational classifier</td><td>Evaluates $f(\boldsymbol\theta;x)$ and its gradients</td><td>Trainability (barren plateaus), many circuit runs per step</td></tr>
+            <tr><td>Quantum kernel</td><td>Estimates $O(m^2)$ kernel entries by overlap circuits</td><td>Kernel concentration for wide feature maps; $m^2$ cost</td></tr>
+            <tr><td>Classical kernel (RBF)</td><td>Nothing</td><td>None for small data; the baseline to beat</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Concentration.</strong> For a product feature map $\ket{\phi(x)}=\bigotimes_q R_Y(x_q)\ket{0}$, the kernel is $k(x,x')=\prod_q\cos^2\!\big(\tfrac{x_q-x'_q}{2}\big)$. For spread-out angles each factor averages $\tfrac12$, so the typical kernel value is about $2^{-n}$: every pair of points looks nearly orthogonal, and the Gram matrix approaches the identity. Such a kernel carries little information unless $2^n$ or more shots are used to resolve it. Restricting the angle range (a smaller "bandwidth") avoids this but makes the model behave more like a classical smooth kernel. Lab 4.2 measures both effects.</p>
+
+      <h3>2.4 Why gradients vanish</h3>
+      <p>When a random circuit of sufficient depth acts as an approximate unitary 2-design, any cost $\langle O\rangle$ for a traceless observable has mean zero over parameters and variance of order $1/2^n$. A global observable such as $Z^{\otimes n}$ senses the whole Hilbert space, so even a modest depth suffices to flatten the landscape. A local observable only depends on the qubits in its "light cone" of the circuit, so with shallow depth the gradient variance does not depend on $n$. Common remedies are local cost functions, shallow or structured ansätze, non-random initialisation, and layer-by-layer training. Gradients that are exponentially small require exponentially many shots to resolve, which is why this is a fundamental obstacle and not a tuning issue.</p>
+
+      <h3>2.5 Three obstacles and their resolutions in error correction</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Obstacle</th><th>Classical fix</th><th>Quantum resolution</th></tr></thead>
+          <tbody>
+            <tr><td>Cannot copy an unknown state (no-cloning)</td><td>Repeat the bit three times</td><td>Spread the state across entangled qubits: $\alpha\ket{000}+\beta\ket{111}$, not $\ket{\psi}^{\otimes3}$</td></tr>
+            <tr><td>Errors are continuous</td><td>Errors are discrete bit flips</td><td>Syndrome measurement collapses any error onto a discrete Pauli, so correcting $X,Y,Z$ suffices</td></tr>
+            <tr><td>Measurement destroys superpositions</td><td>Read the bits and take a majority vote</td><td>Measure only parities (stabilizers), which reveal the error but not $\alpha,\beta$</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The bit-flip code protects against $X$ errors only. A $Z$ error on any one qubit gives $\alpha\ket{000}-\beta\ket{111}$, which has trivial syndrome and is a logical phase flip. Conjugating by Hadamards gives the phase-flip code on $\ket{+++},\ket{---}$ with stabilizers $X_1X_2$ and $X_2X_3$. Concatenating the two gives Shor's $[[9,1,3]]$ code, the first code that corrects an arbitrary single-qubit error.</p>
+
+      <h3>2.6 Stabilizers as binary vectors</h3>
+      <p>A Pauli operator on $n$ qubits is stored as a pair of bit strings $(x\,|\,z)$, with $X\leftrightarrow(1|0)$, $Z\leftrightarrow(0|1)$ and $Y\leftrightarrow(1|1)$ on each qubit. Two Paulis commute exactly when $x\cdot z'+z\cdot x'=0$ (mod 2). The syndrome of an error $E$ is the vector of commutation results with the stabilizer generators, so decoding becomes a lookup on mod-2 linear algebra.</p>
+      <p>The Steane code uses the Hamming parity-check matrix $H$ (columns are the binary numbers 1 to 7). Its generators are $X$ on the support of each row of $H$ (three generators) and $Z$ on the support of each row (three more). $Z$ errors are caught by the $X$-type generators and $X$ errors by the $Z$-type ones; a $Y$ error triggers both. Since the columns of $H$ are distinct and nonzero, each of the 21 single-qubit Pauli errors gets a distinct nonzero syndrome, and Lab 4.5 verifies this.</p>
+
+      <h3>2.7 Why distance and threshold matter</h3>
+      <p>For independent bit flips at probability $p$, the distance-$d$ repetition code fails when more than $d/2$ qubits flip. The failure probability is $\sum_{k>d/2}\binom dk p^k(1-p)^{d-k}\approx\binom{d}{(d+1)/2}p^{(d+1)/2}$ for small $p$, which falls <em>exponentially in $d$</em> whenever $p<\tfrac12$. Lab 4.4 shows this numerically. Realistic codes face both $X$ and $Z$ errors, faulty syndrome measurements and faulty gates, which pushes the threshold down to roughly the percent level for surface codes (depending on the noise model and decoder). A common heuristic for such codes is $p_L\approx A\,(p/p_{\rm th})^{(d+1)/2}$, with a constant $A$ of order one that has to be fitted to simulations. Below threshold, each increase of $d$ by 2 multiplies the logical error rate by about $p/p_{\rm th}$.</p>
+      <p>Concatenation shows the same effect algebraically: if one level maps $p\mapsto3p^2-2p^3$, repeated levels give <em>doubly exponential</em> suppression below $p=\tfrac12$ and drive the error to 1 above it (Section 5, Part B).</p>
+    </section>
+
+    <!-- =====================================================  3  -->
+    <section id="s3" aria-labelledby="s3-h">
+      <h2 id="s3-h"><span class="sec-num">3</span>Immediate solved problems (analytical)</h2>
+      <p>Attempt each problem on paper first, then open the solution.</p>
+
+      <article class="problem" aria-labelledby="p1-h">
+        <h3 id="p1-h">Problem 1: The parameter-shift gradient and its shot noise</h3>
+        <p>A qubit starts in $\ket{0}$ and is rotated by $R_Y(\theta)$. The model is $f(\theta)=\langle Z\rangle$. (a) Find $f(\theta)$. (b) Use the parameter-shift rule to compute $f'(\pi/3)$. (c) Each of the two shifted values is estimated from $N=1000$ shots. What is the standard error of the gradient estimate?</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1 (a).</strong> $R_Y(\theta)\ket{0}=\cos\tfrac\theta2\ket{0}+\sin\tfrac\theta2\ket{1}$, so $\langle Z\rangle=\cos^2\tfrac\theta2-\sin^2\tfrac\theta2=\cos\theta.$</p>
+            <p><strong>Step 2 (b).</strong> The generator of $R_Y$ is $Y/2$, so the rule applies:
+            $$f'(\theta)=\tfrac12\left[\cos\!\big(\theta+\tfrac\pi2\big)-\cos\!\big(\theta-\tfrac\pi2\big)\right]=\tfrac12\left[-\sin\theta-\sin\theta\right]=-\sin\theta.$$
+            At $\theta=\pi/3$, $f'=-\sin\tfrac\pi3\approx-0.866$, agreeing with direct differentiation of $\cos\theta$.</p>
+            <p><strong>Step 3 (c): variance of one shifted value.</strong> At $\theta=\pi/3$, $f(\theta+\tfrac\pi2)=-\sin\tfrac\pi3=-0.866$ and $f(\theta-\tfrac\pi2)=+0.866$. For a $\pm1$ observable, one shot has variance $1-f^2=1-0.75=0.25$, so each estimate has variance $0.25/1000=2.5\times10^{-4}$.</p>
+            <p><strong>Step 4: combine.</strong> The two estimates are independent, and the gradient is half their difference:
+            $$\mathrm{Var}[\hat g]=\tfrac14\left(2.5\times10^{-4}+2.5\times10^{-4}\right)=1.25\times10^{-4},\qquad\sigma_{\hat g}\approx0.0112.$$</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why shift by $\pi/2$?</em> Because $f$ is a sinusoid with period $2\pi$, evaluating it a quarter period either side separates the sine and cosine parts exactly. A smaller shift would also work algebraically but would reduce the signal-to-noise ratio, because the difference $f_+-f_-$ would be smaller relative to the same shot noise.</p>
+              <p><em>Why not finite differences?</em> A finite difference with small step $\epsilon$ divides the shot noise by $\epsilon$, which blows up, and the shifts of $\pi/2$ keep the signal large. That is why the rule is the standard on hardware.</p>
+              <p><em>Why add variances?</em> The two circuit evaluations use independent shots, so their errors are independent and variances add. The factor $\tfrac14$ comes from the $\tfrac12$ in front of the difference.</p>
+              <p><em>Connect to Module 03.</em> The same $1/\sqrt N$ law applies: a gradient accurate to 0.001 here would need about 125 times more shots. If the true gradient is itself exponentially small (a barren plateau), the number of shots needed to see it grows exponentially.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p2-h">
+        <h3 id="p2-h">Problem 2: A single-qubit fidelity kernel</h3>
+        <p>Encode a scalar $x$ as $\ket{\phi(x)}=R_Y(x)\ket{0}$. (a) Find $k(x,x')$. (b) Build the Gram matrix for the points $x\in\{0,\tfrac\pi2,\pi\}$ and show that it is positive semidefinite. (c) With $n$ qubits and the product map $\bigotimes_qR_Y(x_q)$, what is the average kernel value between two points whose angles are independent and uniform on $[0,2\pi)$?</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1 (a).</strong> $\braket{\phi(x)}{\phi(x')}=\cos\tfrac x2\cos\tfrac{x'}2+\sin\tfrac x2\sin\tfrac{x'}2=\cos\tfrac{x-x'}{2}$, so
+            $$k(x,x')=\cos^2\!\frac{x-x'}{2}=\frac{1+\cos(x-x')}{2}.$$</p>
+            <p><strong>Step 2 (b).</strong> $k(0,\tfrac\pi2)=\cos^2\tfrac\pi4=\tfrac12$, $k(0,\pi)=\cos^2\tfrac\pi2=0$, $k(\tfrac\pi2,\pi)=\tfrac12$. So
+            $$K=\begin{pmatrix}1&\tfrac12&0\\\tfrac12&1&\tfrac12\\0&\tfrac12&1\end{pmatrix},\qquad\text{eigenvalues }1+\tfrac{1}{\sqrt2},\ 1,\ 1-\tfrac{1}{\sqrt2}\approx1.707,\ 1,\ 0.293.$$
+            All are positive, so $K$ is positive (semi)definite.</p>
+            <p><strong>Step 3 (c).</strong> For the product map the kernel is $\prod_{q=1}^n\cos^2\tfrac{\Delta_q}{2}$ with $\Delta_q=x_q-x'_q$. Averaging over uniform angles, $\mathbb{E}[\cos^2(\Delta/2)]=\tfrac12\big(1+\mathbb{E}[\cos\Delta]\big)=\tfrac12$. The factors are independent, so $\mathbb{E}[k]=2^{-n}$.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why is the Gram matrix always PSD?</em> $K_{ij}=|\braket{\phi_i}{\phi_j}|^2=\mathrm{Tr}(\rho_i\rho_j)$ is an inner product of the vectorised density matrices, and any matrix of inner products is positive semidefinite. This is why quantum kernels plug directly into SVMs and kernel ridge regression. Lab 4.2 prints minimum eigenvalues at the $10^{-14}$ level, which is rounding noise around zero.</p>
+              <p><em>The closed form.</em> $k=\tfrac12(1+\cos(x-x'))$ is a shift-invariant kernel, like a classical one. Nothing here is hard to compute classically, which is the first warning sign for claims of advantage.</p>
+              <p><em>Why $2^{-n}$ matters.</em> If typical kernel values are $2^{-n}$, then estimating a single entry to a useful relative accuracy takes of order $2^n$ shots, since the signal is smaller than the shot noise otherwise. This is "exponential concentration". Using small angles keeps entries large, at the cost of a nearly trivial kernel.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p3-h">
+        <h3 id="p3-h">Problem 3: Does the three-qubit code help?</h3>
+        <p>Bit flips occur independently on each of the three qubits with probability $p$. (a) Which syndrome does $X_2$ produce and how is it corrected? (b) Find the logical error rate for $p=0.05$. (c) Find the value of $p$ above which encoding is harmful. (d) Phase flips with probability $q=0.01$ act on the same code. Does it help?</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1 (a).</strong> $X_2$ flips the middle qubit, which anticommutes with both $Z_1Z_2$ and $Z_2Z_3$, so the syndrome is $(-1,-1)$. Applying $X_2$ restores the codeword.</p>
+            <p><strong>Step 2 (b).</strong> The decoder fails when two or three qubits flip:
+            $$p_L=3p^2(1-p)+p^3=3p^2-2p^3.$$
+            For $p=0.05$: $3(0.0025)-2(0.000125)=0.0075-0.00025=0.00725$, about 6.9 times better than $p=0.05$.</p>
+            <p><strong>Step 3 (c).</strong> Set $p_L=p$: $3p^2-2p^3-p=-p(2p-1)(p-1)=0$, with roots $p=0,\tfrac12,1$. For $0<p<\tfrac12$ we have $p_L<p$, so encoding helps; above $\tfrac12$ it hurts.</p>
+            <p><strong>Step 4 (d).</strong> A $Z$ error on any qubit gives $\alpha\ket{000}-\beta\ket{111}$, which has trivial syndrome and is a logical $Z$. The logical state is corrupted whenever an <em>odd</em> number of the three qubits suffer a $Z$ error:
+            $$p_L^{(Z)}=\frac{1-(1-2q)^3}{2}=\frac{1-0.98^3}{2}\approx0.0294\approx3q.$$
+            This is about three times <em>worse</em> than the unencoded 0.01.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why quadratic in $p$?</em> A single flip is corrected, so the leading failure needs two flips: three ways to choose which pair, each with probability $p^2$. The suppression from $p$ to $\sim3p^2$ is the basic mechanism of error correction.</p>
+              <p><em>Why does the threshold sit at $\tfrac12$?</em> Majority voting beats a single guess exactly when each bit is more likely right than wrong. With $p>\tfrac12$ the majority is usually wrong.</p>
+              <p><em>Why a phase flip hurts.</em> Each of the three qubits can introduce the logical phase error, and the code has no stabilizer to detect it. A code that fixes one kind of error can make another worse, so real codes (Shor, Steane, surface) correct both $X$ and $Z$ errors, and the redundancy then helps against all Pauli noise.</p>
+              <p><em>Parity formula.</em> $\Pr[\text{odd number of events}]=\tfrac12\big(1-(1-2q)^m\big)$ for $m$ independent events of probability $q$, which follows from expanding $(1-2q)^m=\mathbb{E}[(-1)^{\text{number of events}}]$.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =====================================================  4  -->
+    <section id="s4" aria-labelledby="s4-h">
+      <h2 id="s4-h"><span class="sec-num">4</span>Programming lab</h2>
+      <p>Labs 4.1 to 4.5 were run to produce the numbers quoted in the breakdowns. Labs 4.1b and 4.4b are the PennyLane and Qiskit versions of 4.1 and 4.4; they are syntax-checked, and the logic of the Qiskit circuit was verified with an independent NumPy emulation, but they need the corresponding libraries to run. Save Lab 4.1 as <code>lab_4_1_vqc.py</code>, because the Section 5 solution imports from it.</p>
+
+      <!-- ---------- 4.1 ---------- -->
+      <h3>4.1 A variational quantum classifier with parameter-shift training</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_1_vqc.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.1: a variational quantum classifier trained with the parameter-shift rule
+# A tiny batched statevector simulator is written from scratch (numpy only).
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+
+N_QUBITS = 2
+
+# ---- 1) Minimal batched statevector simulator (qubit 0 is the leftmost tensor axis) ----
+def zero_states(batch):
+    psi = np.zeros((batch,) + (2,) * N_QUBITS, dtype=complex)
+    psi[(slice(None),) + (0,) * N_QUBITS] = 1.0
+    return psi
+
+def apply_1q(psi, gate, qubit):
+    """gate: (2, 2) or (batch, 2, 2). Acts on tensor axis qubit + 1 of psi (axis 0 = batch)."""
+    psi = np.moveaxis(psi, qubit + 1, -1)                      # put target axis last
+    if gate.ndim == 2:
+        psi = psi @ gate.T
+    else:
+        shape = psi.shape
+        psi = np.einsum("bij,bkj-&gt;bki", gate, psi.reshape(shape[0], -1, 2)).reshape(shape)
+    return np.moveaxis(psi, -1, qubit + 1)
+
+def apply_cnot(psi, control, target):
+    psi = psi.copy()
+    index = [slice(None)] * psi.ndim
+    index[control + 1] = 1
+    sub = psi[tuple(index)]
+    axis = target + 1 if target &lt; control else target            # axis of target after removing control
+    psi[tuple(index)] = np.flip(sub, axis=axis)
+    return psi
+
+def ry(angle):
+    angle = np.asarray(angle, dtype=float)
+    c, s = np.cos(angle / 2), np.sin(angle / 2)
+    return np.stack([np.stack([c, -s], -1), np.stack([s, c], -1)], -2).astype(complex)
+
+def rz(angle):
+    angle = np.asarray(angle, dtype=float)
+    z = np.zeros_like(angle)
+    e = np.exp(-0.5j * angle)
+    return np.stack([np.stack([e, z], -1), np.stack([z, np.conj(e)], -1)], -2)
+
+def expval_z0(psi):
+    prob = np.abs(psi) ** 2
+    return prob[:, 0].sum(axis=tuple(range(1, N_QUBITS))) - prob[:, 1].sum(axis=tuple(range(1, N_QUBITS)))
+
+# ---- 2) Model: data re-uploading circuit, output &lt;Z_0&gt; in [-1, 1] ----
+def model(weights, X):
+    """weights: (layers, 4). X: (batch, 2) with features already scaled to angles."""
+    psi = zero_states(len(X))
+    for layer in weights:
+        psi = apply_1q(psi, ry(X[:, 0]), 0)            # data encoding (re-uploaded every layer)
+        psi = apply_1q(psi, ry(X[:, 1]), 1)
+        psi = apply_1q(psi, ry(layer[0]), 0)           # trainable rotations
+        psi = apply_1q(psi, rz(layer[1]), 0)
+        psi = apply_1q(psi, ry(layer[2]), 1)
+        psi = apply_1q(psi, rz(layer[3]), 1)
+        psi = apply_cnot(psi, 0, 1)                    # entangling gate
+    return expval_z0(psi)
+
+def loss(weights, X, y):
+    return np.mean((model(weights, X) - y) ** 2)
+
+def parameter_shift_grad(weights, X, y):
+    """Gradient of the mean-squared loss using d&lt;O&gt;/dtheta = [&lt;O&gt;(theta + pi/2) - &lt;O&gt;(theta - pi/2)] / 2."""
+    pred = model(weights, X)
+    grad = np.zeros_like(weights)
+    for idx in np.ndindex(*weights.shape):
+        plus, minus = weights.copy(), weights.copy()
+        plus[idx] += np.pi / 2
+        minus[idx] -= np.pi / 2
+        d_pred = 0.5 * (model(plus, X) - model(minus, X))
+        grad[idx] = np.mean(2 * (pred - y) * d_pred)           # chain rule through the squared error
+    return grad
+
+def finite_difference_grad(weights, X, y, eps=1e-6):
+    grad = np.zeros_like(weights)
+    for idx in np.ndindex(*weights.shape):
+        plus, minus = weights.copy(), weights.copy()
+        plus[idx] += eps
+        minus[idx] -= eps
+        grad[idx] = (loss(plus, X, y) - loss(minus, X, y)) / (2 * eps)
+    return grad
+
+# ---- 3) Data: points inside a circle versus outside ----
+def make_data(rng, n):
+    pts = rng.uniform(-1, 1, size=(n, 2))
+    labels = np.where(np.sum(pts ** 2, axis=1) &lt; 0.55, 1.0, -1.0)
+    return pts * 1.6, labels                                   # scale to rotation angles (radians)
+
+def adam_train(weights, X, y, grad_fn, steps=200, lr=0.08, report=40):
+    m, v = np.zeros_like(weights), np.zeros_like(weights)
+    beta1, beta2 = 0.9, 0.999
+    history = []
+    for step in range(1, steps + 1):
+        grad = grad_fn(weights, X, y)
+        m = beta1 * m + (1 - beta1) * grad
+        v = beta2 * v + (1 - beta2) * grad ** 2
+        weights = weights - lr * (m / (1 - beta1 ** step)) / (np.sqrt(v / (1 - beta2 ** step)) + 1e-8)
+        history.append(loss(weights, X, y))
+        if report and step % report == 0:
+            print(f"step {step:3d}  train loss {history[-1]:.4f}")
+    return weights, history
+
+def accuracy(weights, X, y):
+    return np.mean(np.sign(model(weights, X)) == y)
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(3)
+    X_train, y_train = make_data(rng, 120)
+    X_test, y_test = make_data(rng, 400)
+
+    # ---- 4) Gradient check, then training with Adam ----
+    layers = 4
+    weights = rng.uniform(0, 2 * np.pi, size=(layers, 4))
+    g_ps = parameter_shift_grad(weights, X_train, y_train)
+    g_fd = finite_difference_grad(weights, X_train, y_train)
+    print("max |parameter-shift - finite difference| =", np.max(np.abs(g_ps - g_fd)))
+
+    weights, history = adam_train(weights, X_train, y_train, parameter_shift_grad)
+    print(f"train accuracy {accuracy(weights, X_train, y_train):.3f}   "
+          f"test accuracy {accuracy(weights, X_test, y_test):.3f}")
+
+    # ---- 5) Visualisation ----
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    axes[0].plot(history)
+    axes[0].set_xlabel("optimiser step")
+    axes[0].set_ylabel("training loss")
+    grid = np.linspace(-1.6, 1.6, 60)
+    gx, gy = np.meshgrid(grid, grid)
+    field = model(weights, np.column_stack([gx.ravel(), gy.ravel()])).reshape(gx.shape)
+    axes[1].contourf(gx, gy, field, levels=np.linspace(-1, 1, 21), cmap="RdBu", alpha=0.8)
+    axes[1].scatter(X_test[:, 0], X_test[:, 1], c=y_test, cmap="RdBu", edgecolors="k", s=14)
+    axes[1].set_title("decision function on test data")
+    plt.tight_layout()
+    plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>zero_states(batch)</dt><dd>A batch of $\ket{00}$ states stored as a tensor with one axis per qubit plus a leading batch axis, so every sample is simulated at once.</dd></div>
+          <div class="row"><dt>apply_1q(psi, gate, qubit)</dt><dd>Moves the target qubit's axis to the end and multiplies by the gate. A gate of shape <code>(batch, 2, 2)</code> applies a different rotation to every sample, which is how the data encoding works.</dd></div>
+          <div class="row"><dt>apply_cnot(psi, control, target)</dt><dd>Selects the slice where the control qubit is 1 and flips the target axis in that slice with <code>np.flip</code>.</dd></div>
+          <div class="row"><dt>ry(angle), rz(angle)</dt><dd>The rotation matrices $R_Y(\theta)$ and $R_Z(\theta)=\mathrm{diag}(e^{-i\theta/2},e^{i\theta/2})$, built to accept scalars or arrays of angles.</dd></div>
+          <div class="row"><dt>expval_z0(psi)</dt><dd>$\langle Z_0\rangle=P(q_0=0)-P(q_0=1)$, summing squared amplitudes over all other qubits.</dd></div>
+          <div class="row"><dt>model(weights, X)</dt><dd>One layer is: encode both features, rotate each qubit with trainable $R_Y$ and $R_Z$, and apply a CNOT. Repeating the encoding every layer is data re-uploading. The output is the prediction in $[-1,1]$.</dd></div>
+          <div class="row"><dt>parameter_shift_grad</dt><dd>For each weight, evaluates the model at $\theta\pm\pi/2$, forms $\tfrac12(f_+-f_-)$, and applies the chain rule through the squared error: $\partial\mathcal{L}=\overline{2(f-y)\,\partial f}$.</dd></div>
+          <div class="row"><dt>finite_difference_grad</dt><dd>A central finite difference used only as a check. The printed maximum difference from parameter shift is $2\times10^{-10}$, confirming the rule is exact.</dd></div>
+          <div class="row"><dt>make_data(rng, n)</dt><dd>Draws points in $[-1,1]^2$, labels $+1$ inside a circle of radius about 0.74 and $-1$ outside, and scales the coordinates into rotation angles. A circle is not linearly separable, so a linear model cannot solve it.</dd></div>
+          <div class="row"><dt>adam_train</dt><dd>Adam with bias-corrected first and second moments: the update divides the smoothed gradient by the square root of the smoothed squared gradient, which adapts the step size per parameter.</dd></div>
+          <div class="row"><dt>Results</dt><dd>The training loss is 0.38 at step 40 and settles near 0.34 by step 200, and test accuracy is about 91.5%. The loss does not approach zero because the output is a smooth function of the inputs and cannot reach the $\pm1$ targets near the circle boundary.</dd></div>
+        </dl>
+      </div>
+
+      <h3>4.1b The same classifier in PennyLane</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_1b_pennylane.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.1b: the same variational classifier in PennyLane
+# Requires: pennylane, numpy
+# Note: recent PennyLane docs import the package as "qp"; the calls are identical.
+# ---------------------------------------------------------------------
+import numpy as np
+import pennylane as qml
+from pennylane import numpy as pnp
+
+rng = np.random.default_rng(3)
+
+def make_data(n):
+    pts = rng.uniform(-1, 1, size=(n, 2))
+    labels = np.where(np.sum(pts ** 2, axis=1) &lt; 0.55, 1.0, -1.0)
+    return pnp.array(pts * 1.6, requires_grad=False), pnp.array(labels, requires_grad=False)
+
+X_train, y_train = make_data(60)
+X_test, y_test = make_data(200)
+
+dev = qml.device("default.qubit", wires=2)
+
+@qml.qnode(dev, diff_method="parameter-shift")
+def model(weights, x):
+    for layer in weights:                          # each layer re-uploads the data
+        qml.RY(x[0], wires=0)
+        qml.RY(x[1], wires=1)
+        qml.RY(layer[0], wires=0)
+        qml.RZ(layer[1], wires=0)
+        qml.RY(layer[2], wires=1)
+        qml.RZ(layer[3], wires=1)
+        qml.CNOT(wires=[0, 1])
+    return qml.expval(qml.PauliZ(0))
+
+def cost(weights):
+    errors = [(model(weights, x) - target) ** 2 for x, target in zip(X_train, y_train)]
+    return sum(errors) / len(errors)
+
+weights = pnp.array(rng.uniform(0, 2 * np.pi, size=(4, 4)), requires_grad=True)
+print(qml.draw(model)(weights, X_train[0]))
+
+optimizer = qml.AdamOptimizer(stepsize=0.08)
+for step in range(1, 61):
+    weights, current_cost = optimizer.step_and_cost(cost, weights)
+    if step % 10 == 0:
+        print(f"step {step:3d}  training loss {current_cost:.4f}")
+
+predictions = np.sign([float(model(weights, x)) for x in X_test])
+print("test accuracy:", np.mean(predictions == np.asarray(y_test)))
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>from pennylane import numpy as pnp</dt><dd>PennyLane's wrapper of NumPy that supports automatic differentiation. Trainable arrays are created with <code>requires_grad=True</code> and data with <code>requires_grad=False</code>.</dd></div>
+          <div class="row"><dt>@qml.qnode(dev, diff_method="parameter-shift")</dt><dd>Turns the function into a circuit bound to the simulator and tells PennyLane to differentiate it with the parameter-shift rule, as in the NumPy version, rather than backpropagation.</dd></div>
+          <div class="row"><dt>for layer in weights</dt><dd>Iterates over the rows of the weight array, one row of four angles per layer. The gates are the same sequence as in Lab 4.1.</dd></div>
+          <div class="row"><dt>qml.expval(qml.PauliZ(0))</dt><dd>The model output $\langle Z_0\rangle$.</dd></div>
+          <div class="row"><dt>cost(weights)</dt><dd>The mean squared error over the training set, written as a Python sum so that automatic differentiation can trace it. It uses 60 points to keep the one-circuit-at-a-time loop fast.</dd></div>
+          <div class="row"><dt>qml.AdamOptimizer(...).step_and_cost</dt><dd>One Adam update, returning the new weights and the cost before the update.</dd></div>
+          <div class="row"><dt>qml.draw(model)(weights, X_train[0])</dt><dd>Prints the circuit for one input, which is a quick way to check the layer structure.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.2 ---------- -->
+      <h3>4.2 Quantum fidelity kernels: accuracy and concentration</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_2_kernel.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.2: quantum fidelity kernels, kernel ridge classification, and concentration
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+
+# ---- 1) Feature map simulator: batched statevectors on n qubits (qubit 0 = leftmost axis) ----
+def ry_batch(angles):
+    c, s = np.cos(angles / 2), np.sin(angles / 2)
+    return np.stack([np.stack([c, -s], -1), np.stack([s, c], -1)], -2)       # shape (batch, 2, 2)
+
+def apply_1q(psi, gate, qubit):
+    psi = np.moveaxis(psi, qubit + 1, -1)
+    shape = psi.shape
+    out = np.einsum("bij,bkj-&gt;bki", gate, psi.reshape(shape[0], -1, 2)).reshape(shape)
+    return np.moveaxis(out, -1, qubit + 1)
+
+def apply_cnot(psi, control, target):
+    psi = psi.copy()
+    index = [slice(None)] * psi.ndim
+    index[control + 1] = 1
+    sub = psi[tuple(index)]
+    axis = target + 1 if target &lt; control else target
+    psi[tuple(index)] = np.flip(sub, axis=axis)
+    return psi
+
+def feature_states(X, n_qubits, reps=2):
+    """|phi(x)&gt; = [CNOT ladder * RY(x_q) on every qubit]^reps applied to the all-zero state, with feature q mod d on qubit q."""
+    batch, d = X.shape
+    psi = np.zeros((batch,) + (2,) * n_qubits, dtype=complex)
+    psi[(slice(None),) + (0,) * n_qubits] = 1.0
+    for _ in range(reps):
+        for q in range(n_qubits):
+            psi = apply_1q(psi, ry_batch(X[:, q % d]), q)
+        for q in range(n_qubits - 1):
+            psi = apply_cnot(psi, q, q + 1)
+    return psi.reshape(batch, -1)
+
+def fidelity_kernel(XA, XB, n_qubits, reps=2):
+    A = feature_states(XA, n_qubits, reps)
+    B = feature_states(XB, n_qubits, reps)
+    return np.abs(A.conj() @ B.T) ** 2                                        # k(x, x') = |&lt;phi(x)|phi(x')&gt;|^2
+
+# ---- 2) Kernel ridge classification on a circles dataset ----
+rng = np.random.default_rng(5)
+def make_data(n):
+    pts = rng.uniform(-1, 1, size=(n, 2))
+    return pts, np.where(np.sum(pts ** 2, axis=1) &lt; 0.55, 1.0, -1.0)
+
+X_train, y_train = make_data(150)
+X_test, y_test = make_data(500)
+
+def kernel_ridge_accuracy(K_train, K_test, ridge):
+    alpha = np.linalg.solve(K_train + ridge * np.eye(len(K_train)), y_train)
+    return np.mean(np.sign(K_test @ alpha) == y_test)
+
+def rbf(XA, XB, gamma):
+    d2 = ((XA[:, None, :] - XB[None, :, :]) ** 2).sum(-1)
+    return np.exp(-gamma * d2)
+
+print("quantum fidelity kernel (2 qubits), angle scale s:")
+for scale in (0.8, 1.6, 2.4):
+    Ktr = fidelity_kernel(scale * X_train, scale * X_train, 2)
+    Kte = fidelity_kernel(scale * X_test, scale * X_train, 2)
+    eig_min = np.linalg.eigvalsh(Ktr).min()
+    accs = {ridge: kernel_ridge_accuracy(Ktr, Kte, ridge) for ridge in (1e-3, 1e-2, 1e-1)}
+    print(f"  s={scale}: min eigenvalue {eig_min:.1e}, best test accuracy {max(accs.values()):.3f}")
+print("classical RBF kernel baseline:")
+for gamma in (0.5, 2.0, 8.0):
+    Ktr, Kte = rbf(X_train, X_train, gamma), rbf(X_test, X_train, gamma)
+    print(f"  gamma={gamma}: best test accuracy {max(kernel_ridge_accuracy(Ktr, Kte, r) for r in (1e-3, 1e-2, 1e-1)):.3f}")
+
+# ---- 3) Exponential concentration of fidelity kernels as the qubit count grows ----
+n_values = np.arange(2, 11)
+points = 60
+means = {}
+for scale in (1.0, 0.25):
+    rows = []
+    for n in n_values:
+        data = scale * rng.uniform(-np.pi, np.pi, size=(points, n))
+        K = fidelity_kernel(data, data, n)
+        off_diag = K[~np.eye(points, dtype=bool)]
+        rows.append((off_diag.mean(), off_diag.var()))
+    means[scale] = np.array(rows)
+    print(f"scale {scale}: mean off-diagonal kernel value for n = 2, 6, 10:",
+          np.round(means[scale][[0, 4, 8], 0], 5))
+print("reference 2^-n for n = 2, 6, 10:", 2.0 ** -np.array([2, 6, 10]))
+
+# ---- 4) Visualisation ----
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+Ktr = fidelity_kernel(1.6 * X_train, 1.6 * X_train, 2)
+im = axes[0].imshow(Ktr, cmap="viridis")
+axes[0].set_title("Gram matrix, 2 qubits (s = 1.6)")
+fig.colorbar(im, ax=axes[0])
+for scale, rows in means.items():
+    axes[1].semilogy(n_values, rows[:, 0], "o-", label=f"mean k(x, x'), scale {scale}")
+axes[1].semilogy(n_values, 2.0 ** -n_values.astype(float), "k--", label="2^-n")
+axes[1].set_xlabel("number of qubits n")
+axes[1].legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>feature_states(X, n_qubits, reps)</dt><dd>Applies <code>reps</code> rounds of one $R_Y$ per qubit (feature $q \bmod d$ goes to qubit $q$) followed by a CNOT ladder. The entangling gates make the map more than a product of single-qubit states.</dd></div>
+          <div class="row"><dt>fidelity_kernel(XA, XB, ...)</dt><dd>Computes all pairwise overlaps in one matrix product: <code>A.conj() @ B.T</code> holds $\braket{\phi(x_i)}{\phi(x'_j)}$, and the absolute value squared is the kernel. On hardware each entry would need its own overlap circuit.</dd></div>
+          <div class="row"><dt>kernel_ridge_accuracy</dt><dd>Solves $(K+\lambda I)\boldsymbol\alpha=\mathbf y$ and predicts $\mathrm{sign}(K_{\rm test}\boldsymbol\alpha)$. The ridge term $\lambda$ stabilises the solve and controls overfitting.</dd></div>
+          <div class="row"><dt>eig_min</dt><dd>The smallest eigenvalue of each Gram matrix is about $-10^{-14}$, which is zero to rounding precision and confirms the matrix is positive semidefinite.</dd></div>
+          <div class="row"><dt>Angle scale s</dt><dd>Test accuracy is 0.968 at $s=0.8$, 0.924 at $s=1.6$ and 0.808 at $s=2.4$: a wider angle range makes the kernel less smooth, and with only 150 points it overfits. The classical RBF baseline reaches 0.96 to 0.97, so on this problem the quantum kernel only matches the classical one.</dd></div>
+          <div class="row"><dt>Concentration loop</dt><dd>For random data with $n$ features on $n$ qubits, the mean off-diagonal kernel value falls from 0.34 at $n=2$ to 0.0018 at $n=10$ with angle scale 1.0, close to the $2^{-n}$ reference (0.25 to 0.001). With scale 0.25 it falls only to 0.16: restricting the angles keeps the kernel informative, but the kernel is then nearly constant and smooth.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.3 ---------- -->
+      <h3>4.3 Barren plateaus: width, depth and locality</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_3_barren.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.3: barren plateaus: how gradient variance depends on width, depth and cost locality
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(21)
+
+def apply_1q(psi, gate, qubit):
+    return np.moveaxis(np.tensordot(gate, psi, axes=([1], [qubit])), 0, qubit)
+
+def ry(a):
+    return np.array([[np.cos(a / 2), -np.sin(a / 2)], [np.sin(a / 2), np.cos(a / 2)]], dtype=complex)
+
+def rz(a):
+    return np.array([[np.exp(-0.5j * a), 0], [0, np.exp(0.5j * a)]])
+
+def apply_cz(psi, a, b):
+    psi = psi.copy()
+    index = [slice(None)] * psi.ndim
+    index[a], index[b] = 1, 1
+    psi[tuple(index)] *= -1
+    return psi
+
+def circuit_state(params, n, layers):
+    """params shape (layers + 1, n, 2): RY and RZ angles; CZ chain after every layer except the last."""
+    psi = np.zeros((2,) * n, dtype=complex)
+    psi[(0,) * n] = 1.0
+    for layer in range(layers + 1):
+        for q in range(n):
+            psi = apply_1q(psi, ry(params[layer, q, 0]), q)
+            psi = apply_1q(psi, rz(params[layer, q, 1]), q)
+        if layer &lt; layers:
+            for q in range(n - 1):
+                psi = apply_cz(psi, q, q + 1)
+    return psi
+
+def cost(params, n, layers, kind):
+    prob = np.abs(circuit_state(params, n, layers)) ** 2
+    if kind == "local":                                  # &lt;Z_0&gt;
+        return prob[0].sum() - prob[1].sum()
+    signs = np.ones(1)                                   # global: product of Z on every qubit
+    for _ in range(n):
+        signs = np.multiply.outer(signs, np.array([1.0, -1.0]))
+    return float(np.sum(signs.reshape((2,) * n) * prob))
+
+def first_parameter_gradient(params, n, layers, kind):
+    """Parameter-shift gradient with respect to the first RY angle (layer 0, qubit 0)."""
+    plus, minus = params.copy(), params.copy()
+    plus[0, 0, 0] += np.pi / 2
+    minus[0, 0, 0] -= np.pi / 2
+    return 0.5 * (cost(plus, n, layers, kind) - cost(minus, n, layers, kind))
+
+n_values = [2, 4, 6, 8, 10]
+samples = 300
+settings = {
+    "global cost, depth = n": ("global", lambda n: n),
+    "local cost, depth = n": ("local", lambda n: n),
+    "local cost, depth = 2": ("local", lambda n: 2),
+}
+variances = {name: [] for name in settings}
+for n in n_values:
+    for name, (kind, depth_of) in settings.items():
+        layers = depth_of(n)
+        grads = [first_parameter_gradient(rng.uniform(0, 2 * np.pi, size=(layers + 1, n, 2)), n, layers, kind)
+                 for _ in range(samples)]
+        variances[name].append(np.var(grads))
+    print(f"n = {n:2d}: " + "   ".join(f"{name}: {variances[name][-1]:.2e}" for name in settings))
+
+# Fit exponential decay rates: Var ~ exp(-c n)
+for name, values in variances.items():
+    slope = np.polyfit(n_values, np.log(values), 1)[0]
+    print(f"{name:25s} log-variance slope per qubit: {slope:6.2f}  (variance changes by x{np.exp(slope):.2f} per added qubit)")
+
+fig, ax = plt.subplots(figsize=(6.5, 4))
+for name, values in variances.items():
+    ax.semilogy(n_values, values, "o-", label=name)
+ax.set_xlabel("number of qubits n")
+ax.set_ylabel("variance of dC / d theta")
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>apply_1q(psi, gate, qubit)</dt><dd>Contracts the gate with the chosen tensor axis using <code>np.tensordot</code>, then moves the new axis back into place.</dd></div>
+          <div class="row"><dt>apply_cz(psi, a, b)</dt><dd>Multiplies by $-1$ every amplitude with both qubits equal to 1, which is the CZ gate. It needs no matrix multiplication.</dd></div>
+          <div class="row"><dt>circuit_state(params, n, layers)</dt><dd>A hardware-efficient ansatz: each layer has random $R_Y$ and $R_Z$ rotations on every qubit followed by a chain of CZ gates, and a final rotation layer follows the last entangler. Rotations come last so that the observable sees them.</dd></div>
+          <div class="row"><dt>cost(..., kind)</dt><dd><code>"local"</code> returns $\langle Z_0\rangle$. <code>"global"</code> returns $\langle Z^{\otimes n}\rangle$ by weighting each outcome probability with its parity sign.</dd></div>
+          <div class="row"><dt>first_parameter_gradient</dt><dd>The parameter-shift derivative with respect to the first $R_Y$ angle (layer 0, qubit 0).</dd></div>
+          <div class="row"><dt>np.var(grads)</dt><dd>The variance over 300 random parameter draws. The mean gradient is about zero, so the variance measures how large gradients typically are.</dd></div>
+          <div class="row"><dt>Slope fit</dt><dd>Fitting $\ln\mathrm{Var}$ against $n$ gives $-0.71$ for the global cost at depth $n$ (the variance roughly halves for every added qubit), $-0.20$ for the local cost at depth $n$ (a factor of 0.82 per qubit), and $0.00$ for the local cost at depth 2, where the variance stays near 0.22 for every $n$.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.4 ---------- -->
+      <h3>4.4 The three-qubit bit-flip code and repetition-code scaling</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_4_bitflip.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.4: the three-qubit bit-flip code and repetition-code scaling
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(8)
+I2 = np.eye(2)
+X = np.array([[0, 1], [1, 0]], dtype=float)
+Z = np.diag([1.0, -1.0])
+
+def kron(*ops):
+    out = np.array([[1.0]])
+    for op in ops:
+        out = np.kron(out, op)
+    return out
+
+X_ops = [kron(X, I2, I2), kron(I2, X, I2), kron(I2, I2, X)]     # bit flip on qubit 0, 1, 2
+Z_ops = [kron(Z, I2, I2), kron(I2, Z, I2), kron(I2, I2, Z)]     # phase flip on qubit 0, 1, 2
+S1, S2 = kron(Z, Z, I2), kron(I2, Z, Z)                          # stabilizer generators Z0Z1 and Z1Z2
+
+def encode(alpha, beta):
+    state = np.zeros(8)
+    state[0b000], state[0b111] = alpha, beta                     # alpha|000&gt; + beta|111&gt;
+    return state
+
+def syndrome(state):
+    """Measure both stabilizers: bit = 0 for eigenvalue +1, 1 for eigenvalue -1."""
+    return tuple(int(round((1 - state @ S @ state) / 2)) for S in (S1, S2))
+
+CORRECTION = {(0, 0): None, (1, 0): 0, (1, 1): 1, (0, 1): 2}     # which qubit to flip back
+
+def correct(state):
+    target = CORRECTION[syndrome(state)]
+    return state if target is None else X_ops[target] @ state
+
+# 1) Single errors: every bit flip is detected and undone
+alpha, beta = math.cos(0.4), math.sin(0.4)
+logical = encode(alpha, beta)
+for q in range(3):
+    damaged = X_ops[q] @ logical
+    print(f"X on qubit {q}: syndrome {syndrome(damaged)}  -&gt; recovered: {np.allclose(correct(damaged), logical)}")
+
+# 2) A phase flip is invisible to Z-type stabilizers and corrupts the logical state
+damaged = Z_ops[1] @ logical
+print("Z on qubit 1: syndrome", syndrome(damaged), " -&gt; recovered:", np.allclose(correct(damaged), logical),
+      "(the state became alpha|000&gt; - beta|111&gt;)")
+
+# 3) Monte Carlo logical error rate for independent bit flips of probability p
+def logical_failure_rate(p, trials=20000):
+    zero_logical = encode(1.0, 0.0)
+    failures = 0
+    for _ in range(trials):
+        state = zero_logical
+        for q in np.nonzero(rng.random(3) &lt; p)[0]:
+            state = X_ops[q] @ state
+        final = correct(state)
+        failures += final[0b111] ** 2 &gt; 0.5                      # ended in |111&gt;: a logical flip
+    return failures / trials
+
+p_values = np.array([0.02, 0.05, 0.1, 0.2, 0.3, 0.5])
+simulated = np.array([logical_failure_rate(p) for p in p_values])
+analytic = 3 * p_values ** 2 - 2 * p_values ** 3                 # two or three flips defeat the code
+print(f"{'p':&gt;5} {'simulated':&gt;10} {'3p^2 - 2p^3':&gt;12} {'unencoded':&gt;10}")
+for p, s, a in zip(p_values, simulated, analytic):
+    print(f"{p:5.2f} {s:10.4f} {a:12.4f} {p:10.2f}")
+
+# 4) Distance scaling of the repetition code with majority-vote decoding
+def repetition_logical_error(d, p):
+    return sum(math.comb(d, k) * p ** k * (1 - p) ** (d - k) for k in range(d // 2 + 1, d + 1))
+
+print("\nlogical error rate of the distance-d repetition code")
+print(f"{'p':&gt;6} " + " ".join(f"d={d:&lt;9d}" for d in (1, 3, 5, 7, 9)))
+for p in (0.01, 0.05, 0.1, 0.4):
+    print(f"{p:6.2f} " + " ".join(f"{repetition_logical_error(d, p):&lt;11.3e}" for d in (1, 3, 5, 7, 9)))
+
+# Monte Carlo check for d = 5
+d, p, trials = 5, 0.1, 200000
+mc = np.mean((rng.random((trials, d)) &lt; p).sum(axis=1) &gt; d // 2)
+print(f"d = 5, p = 0.1: Monte Carlo {mc:.5f} versus exact {repetition_logical_error(5, 0.1):.5f}")
+
+# 5) Phase-flip noise on the same code: the code makes things worse
+q = 0.01
+odd_parity_probability = (1 - (1 - 2 * q) ** 3) / 2              # logical Z flips when an odd number of Z errors occur
+print(f"phase-flip probability {q}: logical phase-flip probability {odd_parity_probability:.4f} (about 3q)")
+
+# 6) Visualisation
+fig, ax = plt.subplots(figsize=(6.5, 4))
+grid = np.linspace(0.001, 0.6, 300)
+ax.loglog(grid, grid, "k--", label="unencoded (d = 1)")
+for d in (3, 5, 9):
+    ax.loglog(grid, [repetition_logical_error(d, g) for g in grid], label=f"repetition code, d = {d}")
+ax.scatter(p_values, simulated, color="#b01c1c", zorder=5, label="3-qubit simulation")
+ax.set_xlabel("physical bit-flip probability p")
+ax.set_ylabel("logical error probability")
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>X_ops, Z_ops, S1, S2</dt><dd>$8\times8$ matrices for bit flips and phase flips on each qubit and for the stabilizers $Z_0Z_1$ and $Z_1Z_2$, built with Kronecker products.</dd></div>
+          <div class="row"><dt>encode(alpha, beta)</dt><dd>Writes $\alpha\ket{000}+\beta\ket{111}$ into an 8-component vector.</dd></div>
+          <div class="row"><dt>syndrome(state)</dt><dd>Evaluates $\langle S\rangle=\psi^TS\psi$ for each stabilizer and converts $\pm1$ to bits 0 or 1. After a single bit flip the state is an exact eigenstate, so the result is deterministic and the superposition is untouched.</dd></div>
+          <div class="row"><dt>CORRECTION table</dt><dd>Maps syndromes to the qubit to flip back, exactly as in the table of Section 1.</dd></div>
+          <div class="row"><dt>Single-error loop</dt><dd>Each $X_q$ gives its own syndrome and is undone, while a phase flip on qubit 1 gives syndrome $(0,0)$ and the "corrected" state remains $\alpha\ket{000}-\beta\ket{111}$.</dd></div>
+          <div class="row"><dt>logical_failure_rate(p)</dt><dd>Encodes $\ket{0_L}$, flips each qubit with probability $p$, corrects, and counts a failure when the result is $\ket{111}$. The simulated rates (for example 0.0276 at $p=0.1$) agree with $3p^2-2p^3=0.028$ and cross the unencoded line at $p=\tfrac12$.</dd></div>
+          <div class="row"><dt>repetition_logical_error(d, p)</dt><dd>The exact binomial tail $\sum_{k>d/2}\binom dkp^k(1-p)^{d-k}$. At $p=0.01$ it falls from $10^{-2}$ ($d=1$) to $3\times10^{-4}$, $10^{-5}$ and $1.2\times10^{-8}$ at $d=3,5,9$; at $p=0.4$ larger codes barely help because $p$ is close to the threshold.</dd></div>
+          <div class="row"><dt>Monte Carlo check at d = 5</dt><dd>200,000 random trials give 0.00870 against the exact 0.00856.</dd></div>
+          <div class="row"><dt>odd_parity_probability</dt><dd>The logical phase-flip probability $\tfrac12(1-(1-2q)^3)=0.0294$ for $q=0.01$: the bit-flip code triples the phase-flip rate.</dd></div>
+        </dl>
+      </div>
+
+      <h3>4.4b The same code as a Qiskit circuit</h3>
+      <p>Syndrome extraction and correction are done <em>coherently</em> with CNOT and Toffoli gates, so no mid-circuit measurement or classical feed-forward is needed and an exact state-vector simulation can check the result.</p>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_4b_qiskit_code.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.4b: the three-qubit bit-flip code as a Qiskit circuit
+# Syndrome extraction and correction are done coherently, so no mid-circuit
+# measurement is needed and exact state vectors can be inspected.
+# Requires: qiskit (1.x or later)
+# ---------------------------------------------------------------------
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, partial_trace, state_fidelity
+
+THETA = 0.8                                   # logical state cos(0.4)|0&gt; + sin(0.4)|1&gt;
+
+def encoder():
+    qc = QuantumCircuit(3)
+    qc.ry(THETA, 0)                           # the state to protect, on qubit 0
+    qc.cx(0, 1)                               # spread it: a|000&gt; + b|111&gt;
+    qc.cx(0, 2)
+    return qc
+
+def protected_circuit(error_qubits):
+    """Data qubits 0-2, syndrome qubits 3 and 4. Inject X errors, extract the syndrome, correct."""
+    qc = QuantumCircuit(5)
+    qc.compose(encoder(), qubits=[0, 1, 2], inplace=True)
+    for q in error_qubits:
+        qc.x(q)                               # bit-flip errors
+    qc.cx(0, 3)                               # syndrome bit 3 = parity of qubits 0 and 1 (Z0 Z1)
+    qc.cx(1, 3)
+    qc.cx(1, 4)                               # syndrome bit 4 = parity of qubits 1 and 2 (Z1 Z2)
+    qc.cx(2, 4)
+    qc.x(4)                                   # syndrome (1, 0): flip qubit 0
+    qc.ccx(3, 4, 0)
+    qc.x(4)
+    qc.ccx(3, 4, 1)                           # syndrome (1, 1): flip qubit 1
+    qc.x(3)                                   # syndrome (0, 1): flip qubit 2
+    qc.ccx(3, 4, 2)
+    qc.x(3)
+    return qc
+
+target = Statevector(encoder())
+print(protected_circuit([1]).draw("text"))
+print(f"{'errors on qubits':&lt;18} {'fidelity of data qubits with the encoded state':&gt;48}")
+for errors in ([], [0], [1], [2], [0, 1], [0, 2], [0, 1, 2]):
+    final = Statevector(protected_circuit(errors))
+    data_state = partial_trace(final, [3, 4])                 # discard the two syndrome qubits
+    print(f"{str(errors):&lt;18} {state_fidelity(data_state, target):48.6f}")
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>encoder()</dt><dd>Rotates qubit 0 into $\cos0.4\ket{0}+\sin0.4\ket{1}$ and fans it out with two CNOTs to give $\cos0.4\ket{000}+\sin0.4\ket{111}$.</dd></div>
+          <div class="row"><dt>qc.compose(encoder(), qubits=[0, 1, 2], inplace=True)</dt><dd>Inserts the 3-qubit encoder onto the first three qubits of the 5-qubit circuit.</dd></div>
+          <div class="row"><dt>qc.x(q) for q in error_qubits</dt><dd>Injects deterministic bit-flip errors so each case can be checked exactly.</dd></div>
+          <div class="row"><dt>cx(0, 3), cx(1, 3); cx(1, 4), cx(2, 4)</dt><dd>Qubit 3 accumulates the parity of qubits 0 and 1 ($Z_0Z_1$), and qubit 4 the parity of qubits 1 and 2 ($Z_1Z_2$). These two ancilla qubits hold the syndrome and are never entangled with the logical information.</dd></div>
+          <div class="row"><dt>x, ccx, x blocks</dt><dd>A Toffoli flips a data qubit only when both syndrome qubits are 1. Sandwiching it between X gates on a syndrome qubit selects the pattern with that bit equal to 0: $(1,0)\to X_0$, $(1,1)\to X_1$, $(0,1)\to X_2$.</dd></div>
+          <div class="row"><dt>partial_trace(final, [3, 4])</dt><dd>Discards the syndrome qubits and returns the density matrix of the three data qubits.</dd></div>
+          <div class="row"><dt>state_fidelity(data_state, target)</dt><dd>Fidelity with the original encoded state: 1.0 for no error and for each single bit flip. For two or three flips it is $\sin^2(0.8)\approx0.515$, because the decoder applies a wrong correction and leaves a logical $X$ error, whose overlap with the original state is $(2\alpha\beta)^2$. These values were confirmed by an independent NumPy emulation of the same gate sequence.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.5 ---------- -->
+      <h3>4.5 The Steane code in the stabilizer formalism</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_5_steane.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.5: stabilizer formalism and the Steane [[7,1,3]] code
+# Paulis are stored as binary vectors (x | z); two Paulis commute iff x.z' + z.x' = 0 (mod 2).
+# Requires: numpy
+# ---------------------------------------------------------------------
+import itertools
+import numpy as np
+
+n = 7
+# Parity-check matrix of the [7,4] Hamming code: column j is the binary expansion of j + 1
+H = np.array([[(j + 1) &gt;&gt; bit &amp; 1 for j in range(n)] for bit in range(3)])
+print("Hamming parity-check matrix:\n", H)
+
+# Steane code: X-type stabilizers use the rows of H on the x part, Z-type stabilizers on the z part
+stabilizers = [np.concatenate([row, np.zeros(n, dtype=int)]) for row in H] + \
+              [np.concatenate([np.zeros(n, dtype=int), row]) for row in H]
+
+def symplectic_product(a, b):
+    return (a[:n] @ b[n:] + a[n:] @ b[:n]) % 2
+
+def pauli(label):
+    """Build a Pauli from a string such as 'XIIZIII' into (x | z) form."""
+    x = np.array([c in "XY" for c in label], dtype=int)
+    z = np.array([c in "ZY" for c in label], dtype=int)
+    return np.concatenate([x, z])
+
+def single_qubit_error(kind, j):
+    label = ["I"] * n
+    label[j] = kind
+    return pauli("".join(label))
+
+def syndrome(error):
+    return tuple(int(symplectic_product(s, error)) for s in stabilizers)
+
+# 1) All stabilizer generators commute with each other
+commute = all(symplectic_product(a, b) == 0 for a in stabilizers for b in stabilizers)
+print("all six generators commute:", commute)
+
+# 2) Syndromes of all 21 single-qubit errors
+table = {}
+for kind in "XYZ":
+    for j in range(n):
+        table.setdefault(syndrome(single_qubit_error(kind, j)), []).append(f"{kind}{j + 1}")
+print("distinct syndromes among 21 single-qubit errors:", len(table), "| trivial syndrome appears:", (0,) * 6 in table)
+print("every syndrome is unique:", all(len(v) == 1 for v in table.values()))
+for kind, j in (("X", 2), ("Z", 2), ("Y", 2)):
+    print(f"  {kind}{j + 1}: syndrome {syndrome(single_qubit_error(kind, j))}")
+
+# 3) Distance: smallest weight of a non-identity Pauli with trivial syndrome
+def all_paulis_of_weight(w):
+    for positions in itertools.combinations(range(n), w):
+        for kinds in itertools.product("XYZ", repeat=w):
+            label = ["I"] * n
+            for pos, kind in zip(positions, kinds):
+                label[pos] = kind
+            yield "".join(label)
+
+for w in (1, 2, 3):
+    undetected = [lab for lab in all_paulis_of_weight(w) if syndrome(pauli(lab)) == (0,) * 6]
+    print(f"weight {w}: {len(undetected)} Paulis with trivial syndrome", undetected[:3] if undetected else "")
+
+# 4) Decode a random single-qubit error by table lookup and check the residual is trivial
+rng = np.random.default_rng(4)
+lookup = {syn: pauli("".join("I" if k != j else kind for k in range(n)))
+          for kind in "XYZ" for j in range(n)
+          for syn in [syndrome(single_qubit_error(kind, j))]}
+trials, residual_nontrivial = 2000, 0
+for _ in range(trials):
+    error = single_qubit_error(rng.choice(list("XYZ")), int(rng.integers(n)))
+    recovery = lookup[syndrome(error)]
+    residual = (error + recovery) % 2
+    residual_nontrivial += int(residual.any())
+print("single-qubit errors left uncorrected:", residual_nontrivial, "out of", trials)
+
+# 5) A weight-two error is mis-corrected into a logical operator
+error = pauli("XXIIIII")
+recovery = lookup[syndrome(error)]
+residual = (error + recovery) % 2
+print("weight-2 error X1 X2: residual is non-trivial:", bool(residual.any()),
+      "| residual commutes with all stabilizers:", all(symplectic_product(s, residual) == 0 for s in stabilizers))
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>H = ... (j + 1) &gt;&gt; bit &amp; 1</dt><dd>Builds the Hamming parity-check matrix: column $j$ is the binary expansion of $j+1$ (so the three rows read bits 0, 1 and 2).</dd></div>
+          <div class="row"><dt>stabilizers</dt><dd>Six generators in $(x\,|\,z)$ form: the three rows of $H$ placed in the $x$ half (X-type) and in the $z$ half (Z-type).</dd></div>
+          <div class="row"><dt>symplectic_product(a, b)</dt><dd>$x\cdot z'+z\cdot x'\bmod2$: zero if the Paulis commute and one if they anticommute. The syndrome of an error is its vector of such products with the generators.</dd></div>
+          <div class="row"><dt>pauli(label)</dt><dd>Converts a string such as <code>"XIIZIII"</code> into $(x\,|\,z)$ bits; $Y$ sets both bits.</dd></div>
+          <div class="row"><dt>Commutation check</dt><dd>All six generators commute, as a stabilizer group requires.</dd></div>
+          <div class="row"><dt>Syndrome table</dt><dd>The 21 single-qubit errors $X_j,Y_j,Z_j$ give 21 <em>distinct</em> syndromes and none is trivial, so every single-qubit error is detectable and identifiable. Example for qubit 3: $X_3\to(0,0,0,1,1,0)$, $Z_3\to(1,1,0,0,0,0)$, $Y_3\to(1,1,0,1,1,0)$.</dd></div>
+          <div class="row"><dt>Distance search</dt><dd>No Pauli of weight 1 or 2 has a trivial syndrome, but 21 of weight 3 do (such as <code>XXXIIII</code>). These are the logical operators and set the distance $d=3$.</dd></div>
+          <div class="row"><dt>Decoder test</dt><dd>A lookup table from syndrome to recovery Pauli corrects all 2000 random single-qubit errors (the residual error is the identity).</dd></div>
+          <div class="row"><dt>Weight-two failure</dt><dd>The error $X_1X_2$ has the same syndrome as $X_3$, so the decoder applies $X_3$ and leaves $X_1X_2X_3$, a logical operator that commutes with every stabilizer. This is why distance 3 corrects only one error.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- =====================================================  5  -->
+    <section id="s5" aria-labelledby="s5-h">
+      <h2 id="s5-h"><span class="sec-num">5</span>Interactive coding challenge</h2>
+
+      <div class="exercise">
+        <h3 style="margin-top:0">Challenge: training with shot noise, and concatenating a code</h3>
+        <p><strong>Part A.</strong> Import the simulator from Lab 4.1 (<code>from lab_4_1_vqc import accuracy, adam_train, make_data, model</code>) and replace exact expectation values by estimates from a finite number of shots.</p>
+        <ol>
+          <li>Write <code>noisy_model(weights, X, shots, rng)</code>: compute the exact $\langle Z_0\rangle$ for every sample, draw the number of 1 outcomes from a binomial distribution with success probability $(1-\langle Z_0\rangle)/2$, and return $1-2\,\mathrm{ones}/\mathrm{shots}$.</li>
+          <li>Write a parameter-shift gradient function that uses <code>noisy_model</code> for the prediction and for both shifted evaluations.</li>
+          <li>Train for 120 Adam steps from 3 different random starts for shots per estimate in $\{5,20,100,1000\}$ and for exact values, and report the test accuracy (evaluated with exact expectation values).</li>
+          <li>Predict first: will accuracy collapse at 5 shots?</li>
+        </ol>
+        <p><strong>Part B.</strong> The three-qubit code maps $p\mapsto3p^2-2p^3$. Apply this map four times starting from $p_0\in\{0.05,0.3,0.5,0.6\}$. What does each sequence converge to?</p>
+        <p>The script takes about a minute to run because it performs many simulated training runs.</p>
+
+        <button type="button" class="btn secondary" id="reveal-btn" aria-expanded="false" aria-controls="reveal-panel">Reveal solution &amp; walkthrough</button>
+
+        <div id="reveal-panel" hidden>
+          <figure class="codeblock">
+            <figcaption><span>challenge_solution.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+import time
+import numpy as np
+from lab_4_1_vqc import accuracy, adam_train, make_data, model
+
+# ---------- Part A: training with finite measurement shots ----------
+def noisy_model(weights, X, shots, rng):
+    """Estimate &lt;Z_0&gt; for every sample from `shots` measurements (shots=None means exact)."""
+    exact = model(weights, X)
+    if shots is None:
+        return exact
+    ones = rng.binomial(shots, (1 - exact) / 2)               # number of times outcome 1 was read
+    return 1 - 2 * ones / shots
+
+def noisy_parameter_shift_grad(shots, rng):
+    def grad_fn(weights, X, y):
+        pred = noisy_model(weights, X, shots, rng)
+        grad = np.zeros_like(weights)
+        for idx in np.ndindex(*weights.shape):
+            plus, minus = weights.copy(), weights.copy()
+            plus[idx] += np.pi / 2
+            minus[idx] -= np.pi / 2
+            d_pred = 0.5 * (noisy_model(plus, X, shots, rng) - noisy_model(minus, X, shots, rng))
+            grad[idx] = np.mean(2 * (pred - y) * d_pred)
+        return grad
+    return grad_fn
+
+data_rng = np.random.default_rng(3)
+X_train, y_train = make_data(data_rng, 120)
+X_test, y_test = make_data(data_rng, 400)
+layers, seeds = 4, 3
+
+print(f"{'shots per estimate':&gt;20} {'mean test accuracy':&gt;20} {'min':&gt;7} {'max':&gt;7}")
+for shots in (5, 20, 100, 1000, None):
+    accs = []
+    for seed in range(seeds):
+        rng = np.random.default_rng(100 + seed)
+        start = rng.uniform(0, 2 * np.pi, size=(layers, 4))
+        trained, _ = adam_train(start, X_train, y_train, noisy_parameter_shift_grad(shots, rng),
+                                steps=120, report=0)
+        accs.append(accuracy(trained, X_test, y_test))               # judge with exact expectation values
+    label = "exact" if shots is None else str(shots)
+    print(f"{label:&gt;20} {np.mean(accs):20.3f} {min(accs):7.3f} {max(accs):7.3f}")
+
+# ---------- Part B: concatenating the three-qubit code ----------
+def one_level(p):
+    return 3 * p ** 2 - 2 * p ** 3
+
+print("\nconcatenation levels of the bit-flip code (logical error rate after each level)")
+for p0 in (0.05, 0.3, 0.5, 0.6):
+    values = [p0]
+    for _ in range(4):
+        values.append(one_level(values[-1]))
+    print(f"p0 = {p0:4.2f}: " + "  ".join(f"{v:.3e}" for v in values))
+</code></pre>
+          </figure>
+
+          <div class="breakdown">
+            <h4>Conceptual walkthrough</h4>
+            <dl>
+              <div class="row"><dt>Part A result</dt><dd>Mean test accuracy is 0.925 at 5 shots, 0.915 at 20, 0.925 at 100, 0.923 at 1000 and 0.925 with exact values. The differences are far smaller than the spread between random starts (about 0.88 to 0.96), so accuracy does <em>not</em> collapse.</dd></div>
+              <div class="row"><dt>Why shot noise barely matters here</dt><dd>The prediction and the two shifted evaluations use independent shots, so their product is an unbiased estimate of the exact gradient term. Averaging over the 120 samples in each batch then washes out the noise, so training is stochastic gradient descent with extra variance but no bias.</dd></div>
+              <div class="row"><dt>When it would matter</dt><dd>The tolerable noise is set by the <em>size of the signal</em>. Here the gradients are of order 0.1 to 1, so a handful of shots suffices. In a barren plateau (Lab 4.3) the gradient variance can fall below $10^{-4}$, and the shots needed to see it grow as one over that variance. Smaller batches, deeper circuits and more qubits all make shot noise more important.</dd></div>
+              <div class="row"><dt>Evaluation choice</dt><dd>The test accuracy uses exact expectation values to isolate the effect of noisy <em>training</em>. A deployed classifier would also have to be evaluated with finite shots, which adds prediction noise near the decision boundary.</dd></div>
+              <div class="row"><dt>Part B result</dt><dd>From $p_0=0.05$ the sequence is $5\times10^{-2}\to7.3\times10^{-3}\to1.6\times10^{-4}\to7.4\times10^{-8}\to1.6\times10^{-14}$: doubly exponential suppression, since the exponent roughly doubles each level. From 0.3 it also falls, but slowly at first (0.216, 0.120, 0.040, 0.0046) because 0.3 is not far below the fixed point at $\tfrac12$. At exactly 0.5 it stays at 0.5, and from 0.6 it grows toward 1. The map has stable fixed points at 0 and 1 and an unstable one at $\tfrac12$; this is the threshold.</dd></div>
+              <div class="row"><dt>Caveat</dt><dd>Part B assumes errors are independent and that encoding, syndrome extraction and correction are themselves perfect. A real threshold, such as the percent-level one of the surface code, is lower because all of those steps are noisy.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================  6  -->
+    <section id="s6" aria-labelledby="s6-h">
+      <h2 id="s6-h"><span class="sec-num">6</span>Interactive knowledge check</h2>
+      <p>Choose one option for each question and press <strong>Check answer</strong>. You can change your choice and check again.</p>
+      <div id="quiz"></div>
+      <p id="score" aria-live="polite">Correct so far: 0 of 4</p>
+    </section>
+
+    <footer class="page-foot">
+      <p>QT-03 &amp; 04: Quantum Programming and Technologies Lab, Module 04. Labs 4.1 to 4.5 and the challenge are pure NumPy and were run to produce the quoted numbers. Labs 4.1b (PennyLane) and 4.4b (Qiskit) need those libraries.</p>
+    </footer>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------
+     Minimal Python syntax highlighter (no external dependency)
+  ------------------------------------------------------------ */
+  var KEYWORDS = new Set(['and','as','assert','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','None','True','False']);
+  var BUILTINS = new Set(['print','range','len','dict','zip','enumerate','sum','max','min','abs','float','int','str','list','set','sorted','format','tuple','ValueError']);
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightPython(src) {
+    var re = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?''')|((?:[fFrRbB]{1,2})?(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(@[A-Za-z_][\w.]*)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var t = m[0], e = esc(t);
+      if (m[1]) out += '<span class="tk-c">' + e + '</span>';
+      else if (m[2] || m[3]) out += '<span class="tk-s">' + e + '</span>';
+      else if (m[4]) out += '<span class="tk-d">' + e + '</span>';
+      else if (m[5]) out += '<span class="tk-n">' + e + '</span>';
+      else if (KEYWORDS.has(t)) out += '<span class="tk-k">' + e + '</span>';
+      else if (BUILTINS.has(t)) out += '<span class="tk-b">' + e + '</span>';
+      else if (src.charAt(re.lastIndex) === '(') out += '<span class="tk-f">' + e + '</span>';
+      else out += e;
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  document.querySelectorAll('figure.codeblock').forEach(function (fig) {
+    var code = fig.querySelector('code');
+    var raw = code.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
+    code.innerHTML = highlightPython(raw);
+    var btn = fig.querySelector('button.copy');
+    btn.addEventListener('click', function () {
+      var done = function (msg) {
+        btn.textContent = msg;
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+      } else {
+        done('Copy failed');
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------
+     MathJax helper (safe to call before the library has loaded)
+  ------------------------------------------------------------ */
+  function typeset(el) {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([el]).catch(function () {});
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Exercise: reveal / hide solution
+  ------------------------------------------------------------ */
+  var revealBtn = document.getElementById('reveal-btn');
+  var revealPanel = document.getElementById('reveal-panel');
+  revealBtn.addEventListener('click', function () {
+    var opening = revealPanel.hidden;
+    revealPanel.hidden = !opening;
+    revealBtn.setAttribute('aria-expanded', String(opening));
+    revealBtn.textContent = opening ? 'Hide solution & walkthrough' : 'Reveal solution & walkthrough';
+    if (opening) typeset(revealPanel);
+  });
+
+  /* ------------------------------------------------------------
+     Quiz
+  ------------------------------------------------------------ */
+  var QUIZ = [
+    {
+      id: 'q1',
+      stem: 'Why is the parameter-shift rule used to train circuits on quantum hardware?',
+      options: [
+        { text: 'It gives exact gradients (up to shot noise) from expectation values measured at shifted parameter values, with no access to the state vector.', correct: true,
+          why: '<p>For gates $e^{-i\\theta P/2}$ the model is $a+b\\cos\\theta+c\\sin\\theta$, so $\\tfrac12[f(\\theta+\\tfrac\\pi2)-f(\\theta-\\tfrac\\pi2)]$ equals $f\\\'(\\theta)$ exactly. Only expectation values are needed, which a device can provide, at a cost of two circuit evaluations per parameter.</p>' },
+        { text: 'It approximates the gradient with a very small step $\\epsilon$, which keeps shot noise low.', correct: false,
+          why: '<p>That describes finite differences, which are the opposite of what the rule does. Dividing by a tiny $\\epsilon$ amplifies shot noise. The parameter-shift rule uses large, fixed shifts of $\\pi/2$ and is exact, not an approximation.</p>' },
+        { text: 'It reads the full state vector of the device so that the gradient can be computed classically.', correct: false,
+          why: '<p>A real device never exposes its state vector; only measurement outcomes are available. The state vector is available only in simulation, and the whole point of the rule is to avoid needing it.</p>' },
+        { text: 'It needs no additional circuit evaluations beyond the loss itself.', correct: false,
+          why: '<p>Each parameter needs two extra evaluations (at $\\theta\\pm\\pi/2$), so a gradient of $K$ parameters costs $2K$ circuits, each with its own shot noise. This overhead is one of the practical costs of variational training.</p>' }
+      ]
+    },
+    {
+      id: 'q2',
+      stem: 'In Lab 4.3 the gradient variance of a global cost roughly halves with every added qubit. How does the number of shots needed to resolve the gradient scale with $n$?',
+      options: [
+        { text: 'It stays constant.', correct: false,
+          why: '<p>The shots needed to resolve a quantity of size $g$ scale like $1/g^2$, and here $g^2$ (the variance) shrinks with $n$, so the requirement cannot stay constant.</p>' },
+        { text: 'It grows linearly with $n$.', correct: false,
+          why: '<p>A linear law would need the variance to fall like $1/n$. The measured variance falls by a constant <em>factor</em> per qubit (about 0.49), which is an exponential law.</p>' },
+        { text: 'It roughly doubles with every added qubit, i.e. grows exponentially in $n$.', correct: true,
+          why: '<p>To resolve a gradient of typical size $\\sqrt{\\mathrm{Var}}$ you need $N\\gtrsim1/\\mathrm{Var}$ shots. If $\\mathrm{Var}\\propto2^{-n}$, then $N\\propto2^{n}$. This exponential cost, not slow optimisation, is why barren plateaus are a fundamental obstacle.</p>' },
+        { text: 'It decreases, because larger circuits average over more qubits.', correct: false,
+          why: '<p>Averaging over qubits would reduce noise only if the signal stayed fixed. Here the signal itself (the gradient) is shrinking exponentially, so the required shots increase.</p>' }
+      ]
+    },
+    {
+      id: 'q3',
+      stem: 'Bit flips occur independently on each qubit with probability $p=0.1$. What is the logical error probability of the three-qubit bit-flip code with majority-vote correction?',
+      options: [
+        { text: '$0.01$', correct: false,
+          why: '<p>$p^2=0.01$ is the probability that two <em>specific</em> qubits flip. There are three possible pairs, and the all-three-flip case also fails, so the total is larger.</p>' },
+        { text: '$0.028$', correct: true,
+          why: '<p>$p_L=3p^2(1-p)+p^3=3(0.01)(0.9)+0.001=0.027+0.001=0.028$, which equals $3p^2-2p^3$. This is 3.6 times smaller than the unencoded $0.1$.</p>' },
+        { text: '$0.1$', correct: false,
+          why: '<p>That would mean the code gives no benefit. Because a single flip is corrected, failure needs at least two flips, which is much rarer than one when $p$ is small.</p>' },
+        { text: '$0.3$', correct: false,
+          why: '<p>$3p=0.3$ is roughly the probability that <em>some</em> qubit flips. But a single flip is corrected, so it does not count as a logical failure.</p>' }
+      ]
+    },
+    {
+      id: 'q4',
+      stem: 'What does it mean that the Steane code is a $[[7,1,3]]$ code, as verified in Lab 4.5?',
+      options: [
+        { text: 'It corrects any error acting on two of the seven qubits.', correct: false,
+          why: '<p>Distance 3 corrects $t=\\lfloor(3-1)/2\\rfloor=1$ error. Lab 4.5 shows that $X_1X_2$ has the same syndrome as $X_3$, so the decoder applies the wrong correction and leaves the logical operator $X_1X_2X_3$.</p>' },
+        { text: 'It encodes one logical qubit in seven physical qubits and corrects any single-qubit Pauli error, since each of the 21 such errors has a distinct nonzero syndrome.', correct: true,
+          why: '<p>$[[n,k,d]]=[[7,1,3]]$: $n=7$ physical qubits, $k=1$ logical qubit, distance $d=3$. The syndromes of $X_j$, $Y_j$ and $Z_j$ are all different and nonzero, so every single-qubit error is identified and undone. Because arbitrary single-qubit errors are combinations of the Paulis, they are corrected too.</p>' },
+        { text: 'It protects only against bit flips, like the three-qubit code.', correct: false,
+          why: '<p>The Steane code has both $X$-type and $Z$-type stabilizers (six in total), so it detects bit flips, phase flips and their combination $Y$.</p>' },
+        { text: 'It encodes seven logical qubits into one physical qubit.', correct: false,
+          why: '<p>The notation is $[[n,k,d]]$ with $n$ physical and $k$ logical qubits. Redundancy always uses more physical qubits than logical ones.</p>' }
+      ]
+    }
+  ];
+
+  var quizRoot = document.getElementById('quiz');
+  var scoreEl = document.getElementById('score');
+  var results = {};
+
+  function updateScore() {
+    var n = 0;
+    QUIZ.forEach(function (q) { if (results[q.id]) n += 1; });
+    scoreEl.textContent = 'Correct so far: ' + n + ' of ' + QUIZ.length;
+  }
+
+  QUIZ.forEach(function (q, qi) {
+    var fs = document.createElement('fieldset');
+    fs.className = 'q-card';
+
+    var html = '<legend>Question ' + (qi + 1) + ' of ' + QUIZ.length + '</legend>';
+    html += '<p class="q-stem">' + q.stem + '</p>';
+    q.options.forEach(function (o, oi) {
+      var inputId = q.id + '-opt-' + oi;
+      html += '<label class="q-option" for="' + inputId + '">' +
+              '<input type="radio" id="' + inputId + '" name="' + q.id + '" value="' + oi + '">' +
+              '<span>' + o.text + '</span></label>';
+    });
+    html += '<div class="q-actions"><button type="button" class="btn">Check answer</button></div>';
+    html += '<div class="q-explain" role="status" aria-live="polite"></div>';
+    fs.innerHTML = html;
+    quizRoot.appendChild(fs);
+
+    var box = fs.querySelector('.q-explain');
+    var btn = fs.querySelector('button.btn');
+
+    function clearFeedback() {
+      fs.querySelectorAll('.q-option').forEach(function (l) { l.classList.remove('is-correct', 'is-wrong'); });
+      box.className = 'q-explain';
+      box.innerHTML = '';
+    }
+
+    fs.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.type === 'radio') {
+        clearFeedback();
+        delete results[q.id];
+        updateScore();
+      }
+    });
+
+    btn.addEventListener('click', function () {
+      var sel = fs.querySelector('input[type="radio"]:checked');
+      clearFeedback();
+      if (!sel) {
+        box.className = 'q-explain is-warn';
+        box.innerHTML = '<p class="q-verdict">No answer selected.</p><p>Pick one option, then press Check answer.</p>';
+        return;
+      }
+      var opt = q.options[Number(sel.value)];
+      sel.closest('.q-option').classList.add(opt.correct ? 'is-correct' : 'is-wrong');
+      box.className = 'q-explain ' + (opt.correct ? 'is-correct' : 'is-wrong');
+      box.innerHTML = '<p class="q-verdict">' + (opt.correct ? 'Correct.' : 'Incorrect.') + '</p>' + opt.why;
+      results[q.id] = opt.correct;
+      updateScore();
+      typeset(box);
+    });
+  });
+})();
+</script>
+</body>
+</html>

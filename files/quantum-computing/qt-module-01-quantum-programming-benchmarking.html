@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 01 · Quantum Programming and Benchmarking with Qiskit, Cirq and PennyLane</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+
+<!-- MathJax 3: configured before the library loads -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      macros: {
+        ket: ['{\\left|#1\\right\\rangle}', 1],
+        bra: ['{\\left\\langle #1\\right|}', 1],
+        braket: ['{\\left\\langle #1\\middle|#2\\right\\rangle}', 2],
+        Tr: '{\\operatorname{Tr}}'
+      }
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    --ink: #1b2235;
+    --ink-2: #48526e;
+    --paper: #f5f6fb;
+    --card: #ffffff;
+    --rule: #d8dcee;
+    --indigo: #3a48c8;
+    --indigo-deep: #27319a;
+    --indigo-soft: #eceefc;
+    --teal: #0f6f68;
+    --teal-soft: #e5f4f1;
+    --amber: #9a4a07;
+    --amber-soft: #fcf1dc;
+    --ok: #166534;
+    --ok-soft: #e4f5e9;
+    --bad: #b01c1c;
+    --bad-soft: #fde8e8;
+    --code-bg: #0f172a;
+    --code-bar: #1e293b;
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    margin: 0;
+  }
+  .skip-link { position: absolute; left: -999px; top: 0; background: var(--indigo); color: #fff; padding: .5rem 1rem; z-index: 50; }
+  .skip-link:focus { left: .5rem; top: .5rem; }
+
+  /* ---------- Header ---------- */
+  .masthead { background: var(--indigo-deep); color: #fff; }
+  .masthead .inner { max-width: 74rem; margin: 0 auto; padding: 2.75rem 1.5rem 2.5rem; }
+  .masthead .course-tag { font-family: system-ui, sans-serif; font-size: .9rem; color: #c9cffa; margin: 0 0 .75rem; }
+  .masthead h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.15; font-weight: 700; margin: 0 0 1rem; max-width: 22ch; letter-spacing: -0.01em; }
+  .masthead p.lede { max-width: 62ch; color: #e3e6ff; margin: 0; }
+
+  /* ---------- Layout ---------- */
+  .shell { max-width: 74rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  .toc { font-family: system-ui, sans-serif; font-size: .92rem; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: .4rem .75rem; color: var(--ink-2); text-decoration: none; border-left: 3px solid var(--rule); }
+  .toc a:hover, .toc a:focus-visible { color: var(--indigo-deep); border-left-color: var(--indigo); background: var(--indigo-soft); outline: none; }
+  .toc .toc-title { font-weight: 600; color: var(--ink); margin: 0 0 .5rem; }
+  @media (min-width: 1024px) {
+    .toc { position: sticky; top: 1.5rem; align-self: start; }
+  }
+  .content { min-width: 0; max-width: 52rem; }
+
+  /* ---------- Typography (scoped so Tailwind preflight cannot override) ---------- */
+  .course h2 { font-size: 1.85rem; line-height: 1.25; font-weight: 700; margin: 3.5rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--indigo); letter-spacing: -0.005em; }
+  .course h2 .sec-num { color: var(--indigo); margin-right: .5rem; }
+  .course h3 { font-size: 1.3rem; line-height: 1.3; font-weight: 600; margin: 2.25rem 0 .6rem; }
+  .course h4 { font-size: 1.08rem; font-weight: 600; margin: 1.5rem 0 .4rem; }
+  .course p { margin: 0 0 1rem; max-width: 68ch; }
+  .course ul, .course ol { margin: 0 0 1rem; padding-left: 1.4rem; max-width: 68ch; }
+  .course ul { list-style: disc; }
+  .course ol { list-style: decimal; }
+  .course li { margin-bottom: .35rem; }
+  .course a { color: var(--indigo-deep); }
+  .course code { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .86em; background: var(--indigo-soft); padding: .08em .35em; border-radius: 4px; }
+  .course pre code { background: none; padding: 0; font-size: inherit; }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .25rem 0; }
+
+  /* ---------- Callouts ---------- */
+  .callout { background: var(--indigo-soft); border-left: 5px solid var(--indigo); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem .6rem; margin: 1.5rem 0; }
+  .callout .callout-title { font-family: system-ui, sans-serif; font-weight: 700; font-size: .98rem; margin: 0 0 .5rem; color: var(--indigo-deep); }
+  .callout.note { background: var(--teal-soft); border-left-color: var(--teal); }
+  .callout.note .callout-title { color: var(--teal); }
+  .callout.warn { background: var(--amber-soft); border-left-color: var(--amber); }
+  .callout.warn .callout-title { color: var(--amber); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0 1.5rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+  .course table { border-collapse: collapse; width: 100%; font-size: .95rem; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .course th, .course td { text-align: left; padding: .6rem .85rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .course th { background: var(--indigo-soft); color: var(--indigo-deep); font-weight: 600; }
+  .course tr:last-child td { border-bottom: none; }
+
+  /* ---------- ASCII diagrams ---------- */
+  figure.diagram { margin: 1.25rem 0 1.5rem; }
+  figure.diagram pre { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; line-height: 1.35; color: var(--ink); margin: 0; }
+  figure.diagram figcaption { font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); margin-top: .5rem; }
+
+  /* ---------- Details / solutions ---------- */
+  .problem { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem 1.25rem; margin: 1.5rem 0; }
+  .problem h3 { margin-top: 0; }
+  .course details.solution { border: 1px solid var(--indigo); border-radius: 8px; margin-top: 1rem; background: #fbfbff; }
+  .course details.solution > summary { cursor: pointer; padding: .7rem 1rem; font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); list-style: none; }
+  .course details.solution > summary::-webkit-details-marker { display: none; }
+  .course details.solution > summary::before { content: '+'; display: inline-block; width: 1.4rem; font-weight: 700; }
+  .course details.solution[open] > summary::before { content: '\2212'; }
+  .course details.solution > summary:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 8px; }
+  .course details.solution .solution-body { padding: .25rem 1.25rem 1rem; border-top: 1px solid var(--rule); }
+  .deep-dive { background: var(--teal-soft); border-left: 5px solid var(--teal); border-radius: 0 8px 8px 0; padding: .9rem 1.2rem .4rem; margin: 1.25rem 0 .25rem; }
+  .deep-dive h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--teal); }
+
+  /* ---------- Code ---------- */
+  figure.codeblock { margin: 1.5rem 0 1rem; border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+  figure.codeblock figcaption { display: flex; justify-content: space-between; align-items: center; background: var(--code-bar); color: #cbd5e1; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; padding: .45rem .9rem; }
+  figure.codeblock button.copy { font-family: system-ui, sans-serif; font-size: .78rem; background: transparent; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: .2rem .65rem; cursor: pointer; }
+  figure.codeblock button.copy:hover { background: #334155; }
+  figure.codeblock button.copy:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+  figure.codeblock pre { margin: 0; padding: 1rem 1.1rem 1.2rem; overflow-x: auto; color: #e2e8f0; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.6; tab-size: 4; }
+  .tk-c { color: #94a3b8; font-style: italic; }
+  .tk-k { color: #c4b5fd; }
+  .tk-s { color: #86efac; }
+  .tk-n { color: #fdba74; }
+  .tk-b { color: #7dd3fc; }
+  .tk-f { color: #93c5fd; }
+  .tk-d { color: #f9a8d4; }
+
+  .breakdown { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.25rem .5rem; margin: 0 0 2rem; }
+  .breakdown h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--indigo-deep); }
+  .breakdown dl { margin: 0; }
+  .breakdown .row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .25rem 1.25rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+  .breakdown .row:first-of-type { border-top: none; }
+  .breakdown dt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; color: var(--indigo-deep); overflow-wrap: anywhere; line-height: 1.5; }
+  .breakdown dd { margin: 0; font-size: .98rem; line-height: 1.6; }
+  @media (max-width: 720px) { .breakdown .row { grid-template-columns: 1fr; } }
+
+  /* ---------- Exercise ---------- */
+  .exercise { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+  .btn { font-family: system-ui, sans-serif; font-weight: 600; font-size: .95rem; background: var(--indigo); color: #fff; border: none; border-radius: 8px; padding: .65rem 1.2rem; cursor: pointer; }
+  .btn:hover { background: var(--indigo-deep); }
+  .btn:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+  .btn.secondary { background: var(--card); color: var(--indigo-deep); border: 2px solid var(--indigo); }
+  .btn.secondary:hover { background: var(--indigo-soft); }
+  #reveal-panel { margin-top: 1.25rem; }
+
+  /* ---------- Quiz ---------- */
+  .q-card { border: 1px solid var(--rule); background: var(--card); border-radius: 10px; padding: 1.1rem 1.4rem 1.3rem; margin: 0 0 1.5rem; }
+  .q-card legend { font-weight: 600; padding: 0 .4rem; max-width: 100%; }
+  .q-stem { margin: .25rem 0 .9rem; }
+  .q-option { display: flex; gap: .75rem; align-items: flex-start; border: 2px solid var(--rule); border-radius: 8px; padding: .6rem .9rem; margin-bottom: .55rem; cursor: pointer; font-family: system-ui, sans-serif; font-size: .98rem; line-height: 1.5; background: #fff; }
+  .q-option:hover { border-color: var(--indigo); }
+  .q-option input { margin-top: .3rem; accent-color: var(--indigo); }
+  .q-option:focus-within { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .q-option.is-correct { border-color: var(--ok); background: var(--ok-soft); }
+  .q-option.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q-actions { margin-top: .9rem; }
+  .q-explain { margin-top: 1rem; border-radius: 8px; padding: .8rem 1.1rem .4rem; border: 2px solid transparent; }
+  .q-explain:empty { display: none; }
+  .q-explain.is-correct { background: var(--ok-soft); border-color: var(--ok); }
+  .q-explain.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .q-explain.is-warn { background: var(--amber-soft); border-color: var(--amber); }
+  .q-verdict { font-family: system-ui, sans-serif; font-weight: 700; margin-bottom: .4rem !important; }
+  .q-explain.is-correct .q-verdict { color: var(--ok); }
+  .q-explain.is-wrong .q-verdict { color: var(--bad); }
+  #score { font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); }
+
+  footer.page-foot { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1.25rem; font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); }
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to module content</a>
+
+<header class="masthead">
+  <div class="inner">
+    <p class="course-tag">QT-03 &amp; 04: Quantum Programming and Technologies Lab</p>
+    <h1>Module 01: Quantum Programming and Benchmarking with Qiskit, Cirq and PennyLane</h1>
+    <p class="lede">You will build the same entangled states in three frameworks, check them against exact mathematics, and measure what each circuit costs: fidelity, compiled depth, two-qubit gate count, statistical error and run time.</p>
+  </div>
+</header>
+
+<div class="shell">
+<div class="lg:grid lg:gap-10 pt-8" style="grid-template-columns: 14rem minmax(0, 1fr);">
+
+  <nav class="toc mb-8 lg:mb-0" aria-label="Module sections">
+    <p class="toc-title">In this module</p>
+    <ol>
+      <li><a href="#s1">1. Core definitions and prerequisites</a></li>
+      <li><a href="#s2">2. Concept deep-dive</a></li>
+      <li><a href="#s3">3. Solved analytical problems</a></li>
+      <li><a href="#s4">4. Programming lab</a></li>
+      <li><a href="#s5">5. Coding challenge</a></li>
+      <li><a href="#s6">6. Knowledge check</a></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="content course">
+
+    <div class="callout note">
+      <p class="callout-title">Learning outcomes</p>
+      <ul>
+        <li>Write Bell and GHZ circuits in Qiskit, Cirq and PennyLane and explain why the printed bitstrings differ between them.</li>
+        <li>Compute state fidelity, Hellinger fidelity, reduced density matrices, purity and entanglement entropy by hand and in code.</li>
+        <li>Quantify shot noise, compiled circuit cost and noise-induced fidelity loss.</li>
+        <li>Design a fair cross-framework benchmark with warm-up, seeds and repeated trials.</li>
+      </ul>
+      <p><strong>Environment:</strong> Python 3.10 or newer, then <code>pip install "qiskit&gt;=1.0" matplotlib pylatexenc cirq-core pennylane numpy</code>. All Qiskit code uses the V2 primitives and the preset pass-manager API, so it runs on Qiskit 1.x and on later releases.</p>
+    </div>
+
+    <!-- =====================================================  1  -->
+    <section id="s1" aria-labelledby="s1-h">
+      <h2 id="s1-h"><span class="sec-num">1</span>Core definitions and prerequisites</h2>
+
+      <p><strong>Prerequisites.</strong> Complex vector spaces and inner products, the tensor (Kronecker) product, eigenvalues of Hermitian matrices, basic probability (binomial distribution), and enough Python and NumPy to read array code.</p>
+
+      <div class="callout">
+        <p class="callout-title">Definition: qubit and computational basis</p>
+        <p>A qubit is a unit vector in $\mathbb{C}^2$:</p>
+        $$\ket{\psi}=\alpha\ket{0}+\beta\ket{1},\qquad |\alpha|^2+|\beta|^2=1,\qquad \ket{0}=\begin{pmatrix}1\\0\end{pmatrix},\;\ket{1}=\begin{pmatrix}0\\1\end{pmatrix}.$$
+        <p>An $n$-qubit register lives in $(\mathbb{C}^2)^{\otimes n}$ with $2^n$ amplitudes. For two qubits, the textbook ordering of the basis is $\ket{00},\ket{01},\ket{10},\ket{11}$ with the <em>left</em> label belonging to the first qubit.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">The four postulates in circuit language</p>
+        <ol>
+          <li><strong>State space.</strong> A closed system is described by a unit vector $\ket{\psi}$, or by a density operator $\rho$ when it is entangled with something we do not track.</li>
+          <li><strong>Evolution.</strong> A gate or circuit is a unitary: $\ket{\psi'}=U\ket{\psi}$ with $U^\dagger U=I$.</li>
+          <li><strong>Measurement (Born rule).</strong> Measuring in the computational basis returns outcome $x$ with probability $p_x=|\braket{x}{\psi}|^2$.</li>
+          <li><strong>Composition.</strong> Independent subsystems combine with the tensor product: $\ket{\psi}\otimes\ket{\phi}$.</li>
+        </ol>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Gate matrices used in this module</p>
+        $$X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\quad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\quad H=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$$
+        $$S=\begin{pmatrix}1&0\\0&i\end{pmatrix},\qquad T=\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}$$
+        $$R_P(\theta)=e^{-i\theta P/2},\qquad R_Y(\theta)=\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\[2pt]\sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix},\qquad R_Y(\theta)\ket{0}=\cos\tfrac{\theta}{2}\ket{0}+\sin\tfrac{\theta}{2}\ket{1}$$
+        $$\mathrm{CNOT}=\ket{0}\!\bra{0}\otimes I+\ket{1}\!\bra{1}\otimes X=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}$$
+        <p>Here the first qubit is the control. $H$ maps $\ket{0}\mapsto\ket{+}=\tfrac{1}{\sqrt2}(\ket{0}+\ket{1})$ and $\ket{1}\mapsto\ket{-}=\tfrac{1}{\sqrt2}(\ket{0}-\ket{1})$.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Bell and GHZ states</p>
+        $$\ket{\Phi^{\pm}}=\frac{\ket{00}\pm\ket{11}}{\sqrt2}=\frac{1}{\sqrt2}\begin{pmatrix}1\\0\\0\\\pm1\end{pmatrix},\qquad \ket{\Psi^{\pm}}=\frac{\ket{01}\pm\ket{10}}{\sqrt2},\qquad \ket{\mathrm{GHZ}_n}=\frac{\ket{0}^{\otimes n}+\ket{1}^{\otimes n}}{\sqrt2}.$$
+        <p>These are maximally entangled: measuring one qubit fixes the outcome of every other, yet each qubit on its own looks completely random.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: reduced state, purity, entanglement entropy</p>
+        <p>For a bipartite pure state $\ket{\psi}_{AB}$ with $\rho=\ket{\psi}\!\bra{\psi}$, the state of subsystem $A$ alone is the partial trace</p>
+        $$\rho_A=\Tr_B\rho,\qquad \gamma=\Tr\rho_A^{2},\qquad S(\rho_A)=-\Tr\!\left(\rho_A\log_2\rho_A\right).$$
+        <p>For a single qubit, $\rho_A=\tfrac12(I+\vec r\cdot\vec\sigma)$ with Bloch vector $\vec r$, and $\gamma=\tfrac12(1+|\vec r|^2)$. A pure qubit has $|\vec r|=1$; a maximally mixed qubit has $|\vec r|=0$, $\gamma=\tfrac12$ and $S=1$ ebit.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Benchmark metrics</p>
+        <ul>
+          <li><strong>State fidelity.</strong> For a pure target, $F(\rho,\ket{\phi})=\braket{\phi|\rho|\phi}$, which reduces to $|\braket{\phi}{\psi}|^2$ when $\rho=\ket{\psi}\!\bra{\psi}$.</li>
+          <li><strong>Hellinger (classical) fidelity.</strong> For two outcome distributions $p,q$: $F_H=\Big(\sum_x\sqrt{p_xq_x}\Big)^2$. This is what <code>qiskit.quantum_info.hellinger_fidelity</code> computes, and we implement it directly in the lab.</li>
+          <li><strong>Total variation distance.</strong> $\mathrm{TVD}=\tfrac12\sum_x|p_x-q_x|$.</li>
+          <li><strong>Standard error of a sampled probability.</strong> With $N$ shots, $\sigma_{\hat p}=\sqrt{p(1-p)/N}$.</li>
+          <li><strong>Resource cost.</strong> Circuit depth, total gate count and, most importantly on hardware, the number of two-qubit gates.</li>
+        </ul>
+      </div>
+
+      <div class="callout warn">
+        <p class="callout-title">Warning: bit-ordering conventions differ</p>
+        <p><strong>Qiskit</strong> is little-endian: qubit 0 is the <em>rightmost</em> character of a printed bitstring and the least significant bit of a state-vector index. <strong>Cirq</strong> and <strong>PennyLane</strong> list the first qubit or wire first (big-endian). The same physical state therefore prints as <code>01</code> in Qiskit and <code>10</code> in Cirq when only the first qubit is flipped. Lab 4.4 demonstrates this directly.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================  2  -->
+    <section id="s2" aria-labelledby="s2-h">
+      <h2 id="s2-h"><span class="sec-num">2</span>Concept deep-dive</h2>
+
+      <h3>2.1 The workflow every framework shares</h3>
+      <p>Whatever the library, a quantum program passes through four stages. Benchmarking means measuring each stage separately, because the cost and the error sources are different.</p>
+
+      <figure class="diagram">
+<pre>
+ ┌─────────────┐    ┌──────────────┐    ┌─────────────┐    ┌───────────────┐
+ │  1 DEFINE   │ ─▶ │ 2 TRANSPILE  │ ─▶ │  3 EXECUTE  │ ─▶ │  4 ANALYSE    │
+ │  circuit    │    │  / COMPILE   │    │  simulator  │    │  fidelity,    │
+ │  (gates)    │    │  basis gates │    │  or device  │    │  counts, cost │
+ │             │    │  + routing   │    │  (shots)    │    │  statistics   │
+ └─────────────┘    └──────────────┘    └─────────────┘    └───────────────┘
+</pre>
+        <figcaption>Define, compile, execute, analyse. Stage 2 changes depth and gate counts; stage 3 adds shot noise (and hardware noise on a device).</figcaption>
+      </figure>
+
+      <h3>2.2 Bell-state evolution, step by step</h3>
+      <p>The Bell circuit is the smallest circuit that creates entanglement. Reading left to right:</p>
+
+      <figure class="diagram">
+<pre>
+        ┌───┐
+q_0: ───┤ H ├───■───
+        └───┘ ┌─┴─┐
+q_1: ─────────┤ X ├─
+              └───┘
+</pre>
+        <figcaption>Hadamard on qubit 0, then a CNOT with qubit 0 as control and qubit 1 as target.</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stage</th><th>State (textbook ordering, first label = qubit 0)</th><th>Entangled?</th></tr></thead>
+          <tbody>
+            <tr><td>Initial</td><td>$\ket{0}\otimes\ket{0}=\ket{00}$</td><td>No</td></tr>
+            <tr><td>After $H\otimes I$</td><td>$\tfrac{1}{\sqrt2}(\ket{0}+\ket{1})\otimes\ket{0}=\tfrac{1}{\sqrt2}(\ket{00}+\ket{10})$</td><td>No, still a product state</td></tr>
+            <tr><td>After CNOT</td><td>$\tfrac{1}{\sqrt2}(\ket{00}+\ket{11})=\ket{\Phi^+}$</td><td>Yes, maximally</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>In matrix form, the whole circuit is one unitary acting on the initial vector:</p>
+      $$\ket{\Phi^+}=\mathrm{CNOT}\,(H\otimes I)\ket{00},\qquad (H\otimes I)\ket{00}=\frac{1}{\sqrt2}\begin{pmatrix}1\\0\\1\\0\end{pmatrix}\;\xrightarrow{\ \mathrm{CNOT}\ }\;\frac{1}{\sqrt2}\begin{pmatrix}1\\0\\0\\1\end{pmatrix}.$$
+      <p>The CNOT exchanges the amplitudes of $\ket{10}$ and $\ket{11}$ (components 3 and 4) and leaves the others alone. The key step is that $H$ puts qubit 0 in superposition, and CNOT copies the <em>branch label</em> onto qubit 1 without collapsing anything. The result cannot be written as $\ket{a}\otimes\ket{b}$ for any single-qubit states.</p>
+
+      <p><strong>Why the single-qubit Bloch vectors collapse.</strong> The reduced state of either qubit is $\rho_A=\tfrac12 I$, so $|\vec r|=0$. Each qubit alone sits at the centre of the Bloch sphere; the information lives entirely in the correlations. Lab 4.1 plots this.</p>
+
+      <h3>2.3 GHZ states and why circuit shape matters</h3>
+      <p>Chaining CNOTs extends the Bell construction to $n$ qubits. The <em>chain</em> form uses $n-1$ CNOTs, each between neighbours:</p>
+
+      <figure class="diagram">
+<pre>
+        ┌───┐
+q_0: ───┤ H ├───■────────
+        └───┘ ┌─┴─┐
+q_1: ─────────┤ X ├──■───
+              └───┘┌─┴─┐
+q_2: ──────────────┤ X ├─
+                   └───┘
+</pre>
+        <figcaption>Three-qubit GHZ circuit in chain form: depth grows linearly with $n$.</figcaption>
+      </figure>
+
+      <p>The <em>fan-out</em> form applies CNOT(0, k) for every $k$. It is logically equivalent, but its interaction graph is a star. Hardware with a line of qubits cannot embed a star with more than two leaves, so the compiler must insert SWAPs, each costing three CNOTs. The same state therefore has very different compiled cost depending on how you wrote the circuit. This is the central lesson of Section 5.</p>
+
+      <h3>2.4 Three frameworks, three philosophies</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aspect</th><th>Qiskit</th><th>Cirq</th><th>PennyLane</th></tr></thead>
+          <tbody>
+            <tr><td>Developer</td><td>IBM</td><td>Google</td><td>Xanadu</td></tr>
+            <tr><td>Core abstraction</td><td><code>QuantumCircuit</code> executed by <em>primitives</em> (<code>Sampler</code>, <code>Estimator</code>)</td><td><code>Circuit</code> built from <em>Moments</em>, run by simulators</td><td><code>QNode</code> = a Python function bound to a <em>device</em></td></tr>
+            <tr><td>Qubit order in outputs</td><td>Little-endian (qubit 0 rightmost)</td><td>Big-endian (qubits in the order given)</td><td>Big-endian (wires in the order given)</td></tr>
+            <tr><td>Compilation</td><td>Staged pass managers: layout, routing, translation, optimisation</td><td>Optimiser and gate-set transformers</td><td>Decomposition and circuit-transform pipeline</td></tr>
+            <tr><td>Noise modelling</td><td>Noise models on Aer, or real backends</td><td>First-class noise channels and density-matrix simulation</td><td>Noise channels on mixed-state devices</td></tr>
+            <tr><td>Particular strength</td><td>Hardware access and a mature transpiler</td><td>Fine control of moments and noise</td><td>Automatic differentiation for variational and ML work</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.5 What a fair benchmark measures</h3>
+      <ol>
+        <li><strong>Correctness.</strong> Compare against an analytic state or distribution with a fidelity measure.</li>
+        <li><strong>Compiled cost.</strong> Record depth and two-qubit gate count <em>after</em> transpiling to the target basis and connectivity.</li>
+        <li><strong>Statistical error.</strong> Sampled probabilities fluctuate as $\sigma\propto 1/\sqrt N$. Report it, do not hide it.</li>
+        <li><strong>Run time.</strong> Discard a warm-up call, fix random seeds, repeat several times and report mean and standard deviation. Different simulators use different algorithms, so timing compares tools, not physics.</li>
+      </ol>
+
+      <p>For an ideal sampler and an ideal 50/50 two-outcome distribution (such as Bell or GHZ), the Hellinger fidelity of a sampled histogram obeys $F_H=\tfrac12+\sqrt{\hat p(1-\hat p)}\approx 1-\delta^2$ with $\delta=\hat p-\tfrac12$, so on average $1-F_H\approx \tfrac{1}{4N}$. A fidelity of 0.99997 from 8192 shots is therefore perfect agreement, not a defect.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Shots $N$</th><th>$\sigma$ for $p=0.5$</th><th>Expected $1-F_H$ ($\approx 1/4N$)</th></tr></thead>
+          <tbody>
+            <tr><td>100</td><td>0.0500</td><td>$2.5\times10^{-3}$</td></tr>
+            <tr><td>1 000</td><td>0.0158</td><td>$2.5\times10^{-4}$</td></tr>
+            <tr><td>10 000</td><td>0.0050</td><td>$2.5\times10^{-5}$</td></tr>
+            <tr><td>100 000</td><td>0.0016</td><td>$2.5\times10^{-6}$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.6 Noise turns fidelity into a decay curve</h3>
+      <p>The single-qubit depolarising channel with error probability $p$ is
+      $$\mathcal{E}(\rho)=(1-p)\rho+\tfrac{p}{3}\left(X\rho X+Y\rho Y+Z\rho Z\right).$$
+      Applying it to every qubit after every moment of the Bell circuit and tracking the fidelity with $\ket{\Phi^+}$ gives a curve that starts at 1 and falls roughly linearly for small $p$. Counting which single Pauli errors actually move the state out of $\ket{\Phi^+}$ gives the first-order estimate $F\approx 1-\tfrac{10}{3}p$, which Lab 4.2 compares against an exact density-matrix simulation.</p>
+    </section>
+
+    <!-- =====================================================  3  -->
+    <section id="s3" aria-labelledby="s3-h">
+      <h2 id="s3-h"><span class="sec-num">3</span>Immediate solved problems (analytical)</h2>
+      <p>Attempt each problem on paper first, then open the solution. All three use the tilted Bell family $\ket{\psi(\alpha)}=\cos\alpha\ket{00}+\sin\alpha\ket{11}$, which the PennyLane lab generates with $R_Y(2\alpha)$ followed by a CNOT.</p>
+
+      <article class="problem" aria-labelledby="p1-h">
+        <h3 id="p1-h">Problem 1: Fidelity with the ideal Bell state</h3>
+        <p>A faulty preparation produces $\ket{\psi}=\cos\alpha\ket{00}+\sin\alpha\ket{11}$ with $\alpha=\pi/8$. Compute its fidelity with $\ket{\Phi^+}$.</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1: overlap.</strong> Using $\ket{\Phi^+}=\tfrac{1}{\sqrt2}(\ket{00}+\ket{11})$ and orthonormality of the basis:
+            $$\braket{\Phi^+}{\psi}=\frac{1}{\sqrt2}\left(\cos\alpha\braket{00}{00}+\sin\alpha\braket{11}{11}\right)=\frac{\cos\alpha+\sin\alpha}{\sqrt2}.$$</p>
+            <p><strong>Step 2: rewrite as one cosine.</strong> Since $\cos\alpha+\sin\alpha=\sqrt2\cos\!\left(\alpha-\tfrac{\pi}{4}\right)$,
+            $$\braket{\Phi^+}{\psi}=\cos\!\left(\alpha-\tfrac{\pi}{4}\right)=\cos\!\left(-\tfrac{\pi}{8}\right)=\cos\tfrac{\pi}{8}.$$</p>
+            <p><strong>Step 3: square.</strong> With the half-angle identity $\cos^2x=\tfrac12(1+\cos 2x)$,
+            $$F=\cos^2\tfrac{\pi}{8}=\frac{1+\cos(\pi/4)}{2}=\frac{2+\sqrt2}{4}\approx 0.8536.$$</p>
+            <p><strong>Step 4: sanity checks.</strong> At $\alpha=\pi/4$ the state is $\ket{\Phi^+}$ and $F=\cos^2 0=1$. At $\alpha=0$ the state is $\ket{00}$ and $F=\cos^2(\pi/4)=\tfrac12$. In general $F(\alpha)=\cos^2(\alpha-\pi/4)=\tfrac12(1+\sin2\alpha)$.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why the overlap first?</em> For two pure states, fidelity is defined as the squared modulus of their inner product, so the amplitude must be found before squaring. Skipping the square gives $0.924$, which is an amplitude, not a probability.</p>
+              <p><em>Why combine cosine and sine?</em> $\cos\alpha+\sin\alpha$ is a dot product of $(\cos\alpha,\sin\alpha)$ with $(1,1)$. Writing it as $\sqrt2\cos(\alpha-\pi/4)$ shows it is the cosine of the angle between the two vectors in the $\{\ket{00},\ket{11}\}$ plane, which is why the answer peaks at $\alpha=\pi/4$ and the $\sqrt2$ cancels the $1/\sqrt2$ normalisation.</p>
+              <p><em>Why the sanity checks?</em> The endpoints have independent answers (identical state gives 1, a product state gives exactly 1/2), so matching them confirms no algebra slip.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p2-h">
+        <h3 id="p2-h">Problem 2: Tracing out a subsystem</h3>
+        <p>For the same state with $\alpha=\pi/8$, find the reduced density matrix of qubit 0, its purity, the length of its Bloch vector and its entanglement entropy.</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1: full density matrix.</strong> Write $c=\cos\alpha$, $s=\sin\alpha$:
+            $$\rho=\ket{\psi}\!\bra{\psi}=c^2\ket{00}\!\bra{00}+cs\left(\ket{00}\!\bra{11}+\ket{11}\!\bra{00}\right)+s^2\ket{11}\!\bra{11}.$$</p>
+            <p><strong>Step 2: trace over qubit 1.</strong> The rule is $\Tr_B\left(\ket{a}\!\bra{a'}\otimes\ket{b}\!\bra{b'}\right)=\ket{a}\!\bra{a'}\,\braket{b'}{b}$. The cross terms have $b\neq b'$ (for example $\ket{0}\!\bra{1}$ on qubit 1), so $\braket{b'}{b}=0$ and they vanish:
+            $$\rho_A=c^2\ket{0}\!\bra{0}+s^2\ket{1}\!\bra{1}=\begin{pmatrix}c^2&0\\0&s^2\end{pmatrix}.$$
+            Numerically $c^2=\cos^2\tfrac{\pi}{8}\approx0.8536$ and $s^2=\sin^2\tfrac{\pi}{8}\approx0.1464$.</p>
+            <p><strong>Step 3: purity.</strong> $\gamma=c^4+s^4=1-2c^2s^2=1-\tfrac12\sin^2 2\alpha=1-\tfrac12\sin^2\tfrac{\pi}{4}=1-\tfrac14=\tfrac34.$</p>
+            <p><strong>Step 4: Bloch vector length.</strong> From $\gamma=\tfrac12(1+r^2)$ we get $r^2=2\gamma-1=\tfrac12$, so $r=\tfrac{1}{\sqrt2}\approx0.707$. This agrees with the direct value $r_z=c^2-s^2=\cos2\alpha=\cos\tfrac{\pi}{4}$, and $r_x=r_y=0$.</p>
+            <p><strong>Step 5: entropy.</strong> The eigenvalues are $\lambda_1=c^2$ and $\lambda_2=s^2$, so
+            $$S=-\lambda_1\log_2\lambda_1-\lambda_2\log_2\lambda_2\approx 0.1950+0.4059\approx 0.601\ \text{ebit}.$$</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why do cross terms vanish?</em> The partial trace sums over a basis of the discarded qubit. A term survives only if the discarded qubit's ket and bra are the same basis state. The coherence $\ket{00}\!\bra{11}$ links two <em>different</em> states of qubit 1, so tracing it out destroys the phase information. That lost coherence is exactly what "entanglement makes each part look mixed" means.</p>
+              <p><em>Why does a diagonal $\rho_A$ matter?</em> A diagonal matrix has the Schmidt coefficients $c^2,s^2$ directly on its diagonal, so purity and entropy need no diagonalisation.</p>
+              <p><em>Why $r^2=2\gamma-1$?</em> It follows from $\Tr\rho_A^2=\tfrac12(1+|\vec r|^2)$. It lets you convert a purity measured in software into a geometric picture, and it explains the Bell-state result: $\gamma=\tfrac12$ gives $r=0$, the origin of the Bloch sphere.</p>
+              <p><em>Interpretation of 0.601 ebit.</em> The tilted state carries about 60% of the entanglement of a perfect Bell pair (1 ebit).</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p3-h">
+        <h3 id="p3-h">Problem 3: How many shots do you need?</h3>
+        <p>An ideal Bell circuit has $P(00)=\tfrac12$. (a) What is the standard error of the estimate $\hat p$ with $N=4096$ shots? (b) How many shots make the 95% confidence half-width at most $0.01$? (c) By what factor must $N$ grow to halve the error?</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1: model.</strong> Each shot is a Bernoulli trial with success probability $p=\tfrac12$, so the count of <code>00</code> outcomes is binomial and $\hat p=k/N$ has variance $p(1-p)/N$.</p>
+            <p><strong>Step 2 (a).</strong> $\sigma=\sqrt{\dfrac{0.5\times0.5}{4096}}=\dfrac{0.5}{64}=0.0078125\approx0.0078.$</p>
+            <p><strong>Step 3 (b).</strong> The 95% half-width is $1.96\,\sigma\le0.01$:
+            $$N\ge\frac{1.96^2\,p(1-p)}{0.01^2}=\frac{3.8416\times0.25}{10^{-4}}=9604.$$
+            About $10^4$ shots are needed.</p>
+            <p><strong>Step 4 (c).</strong> Since $\sigma\propto N^{-1/2}$, halving $\sigma$ requires $N\to4N$.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why binomial?</em> Shots are independent repetitions of the same circuit, and each one reports 00 or not. That is the definition of a binomial experiment, so the variance formula is exact, not an approximation.</p>
+              <p><em>Why 1.96?</em> For large $N$ the binomial is close to Gaussian, and 95% of a Gaussian lies within $\pm1.96\sigma$.</p>
+              <p><em>Why $p=\tfrac12$ is the worst case.</em> $p(1-p)$ peaks at $\tfrac14$ when $p=\tfrac12$, so 9604 shots is a conservative budget for any probability.</p>
+              <p><em>Why the $1/\sqrt N$ law matters for benchmarking.</em> Each extra digit of accuracy costs a factor of 100 in shots, which is why you should compare frameworks at fixed shot counts and report error bars.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =====================================================  4  -->
+    <section id="s4" aria-labelledby="s4-h">
+      <h2 id="s4-h"><span class="sec-num">4</span>Programming lab</h2>
+      <p>Run each script as a separate file or notebook cell. Each lab is self-contained, so you can run only the framework you have installed.</p>
+
+      <!-- ---------- 4.1 Qiskit ---------- -->
+      <h3>4.1 Qiskit: exact state, sampling, transpilation and Bloch vectors</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_1_qiskit_bell.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.1: Bell state in Qiskit (exact state, V2 sampler, transpilation)
+# Requires: qiskit (1.x or later), matplotlib, pylatexenc, numpy
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+from qiskit.quantum_info import Statevector, state_fidelity, partial_trace
+from qiskit.transpiler import CouplingMap
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+from qiskit.visualization import plot_histogram, plot_bloch_multivector
+
+# 1) Circuit initialisation (no measurement yet, so we can inspect the exact state)
+bell = QuantumCircuit(2, name="bell")
+bell.h(0)        # Hadamard on qubit 0: |0> -> (|0> + |1>) / sqrt(2)
+bell.cx(0, 1)    # CNOT with control = qubit 0, target = qubit 1
+print(bell.draw("text"))
+
+# 2) Exact state vector and fidelity against the analytic target |Phi+>
+state = Statevector(bell)                                  # evolves |00> through the circuit
+target = Statevector([1 / np.sqrt(2), 0, 0, 1 / np.sqrt(2)])
+print("Statevector:", state)
+print("Fidelity with |Phi+>:", state_fidelity(state, target))   # 1.0
+
+# 3) Sampling with the V2 primitive
+measured = bell.copy(name="bell_measured")
+measured.measure_all()                                     # adds a classical register named "meas"
+sampler = StatevectorSampler(seed=2026)                    # seeded, so shots are reproducible
+shots = 4096
+pub_result = sampler.run([measured], shots=shots).result()[0]
+counts = pub_result.data.meas.get_counts()                 # {'00': about 2048, '11': about 2048}
+print("Counts:", counts)
+
+def hellinger_fidelity(p, q):
+    """Squared Bhattacharyya coefficient between two probability dicts."""
+    keys = set(p) | set(q)
+    return sum(np.sqrt(p.get(k, 0.0) * q.get(k, 0.0)) for k in keys) ** 2
+
+probs = {bits: n / shots for bits, n in counts.items()}
+ideal = {"00": 0.5, "11": 0.5}
+print("Hellinger fidelity:", hellinger_fidelity(probs, ideal))
+
+# 4) Transpilation: 4-qubit fan-out GHZ on a linear device 0-1-2-3
+ghz4 = QuantumCircuit(4)
+ghz4.h(0)
+ghz4.cx(0, 1)
+ghz4.cx(0, 2)      # qubit 0 is not adjacent to qubit 2 on a line
+ghz4.cx(0, 3)      # nor to qubit 3, so the router must insert SWAPs
+
+basis = ["rz", "sx", "x", "cx"]                            # a typical superconducting basis
+line = CouplingMap.from_line(4)
+pm = generate_preset_pass_manager(
+    optimization_level=1,
+    basis_gates=basis,
+    coupling_map=line,
+    seed_transpiler=11,
+)
+isa = pm.run(ghz4)                                         # circuit rewritten for the target
+print("Logical : depth", ghz4.depth(), dict(ghz4.count_ops()))
+print("Physical: depth", isa.depth(), dict(isa.count_ops()))
+
+# 5) Reduced state of qubit 0 and visualisation
+reduced = partial_trace(state, [1])                        # trace out qubit 1
+print("Purity of qubit 0:", reduced.purity())              # 0.5 -> maximally mixed
+print("Bloch vector length:", np.sqrt(2 * reduced.purity() - 1))   # 0.0
+
+plot_histogram(counts, title="Bell state, StatevectorSampler, 4096 shots")
+plot_bloch_multivector(state, title="Single-qubit Bloch vectors of the Bell state")
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>QuantumCircuit(2, name="bell")</dt><dd>Allocates two qubits, both initialised to $\ket{0}$. No classical bits are requested, because exact state inspection needs a circuit without measurements.</dd></div>
+          <div class="row"><dt>bell.h(0)</dt><dd>Appends a Hadamard to qubit 0, producing $\tfrac{1}{\sqrt2}(\ket{0}+\ket{1})$ on that qubit.</dd></div>
+          <div class="row"><dt>bell.cx(0, 1)</dt><dd>Appends a CNOT. The first argument is the control and the second the target. This is the gate that entangles the pair.</dd></div>
+          <div class="row"><dt>bell.draw("text")</dt><dd>Returns an ASCII drawing of the circuit; <code>print</code> shows it. It matches the diagram in Section 2.2.</dd></div>
+          <div class="row"><dt>Statevector(bell)</dt><dd>Builds the exact final state by applying every gate to $\ket{00}$. This works only for unitary circuits, which is why the measurement-free <code>bell</code> is used.</dd></div>
+          <div class="row"><dt>state_fidelity(state, target)</dt><dd>Computes $|\braket{\text{target}}{\text{state}}|^2$ for two pure states. Floating-point rounding may give a value such as 0.9999999999999998.</dd></div>
+          <div class="row"><dt>bell.copy(...) and measure_all()</dt><dd>Copies the circuit so the unitary version survives, then adds a barrier and a classical register named <code>meas</code> with one bit per qubit, measuring every qubit into it.</dd></div>
+          <div class="row"><dt>StatevectorSampler(seed=2026)</dt><dd>The reference implementation of the V2 sampler primitive. It computes the exact state vector, then draws shots from it. It is ideal (noise-free), and the seed makes the shots reproducible.</dd></div>
+          <div class="row"><dt>sampler.run([measured], shots=shots).result()[0]</dt><dd>The primitive takes a list of circuit "pubs" and returns one result per pub. Index <code>[0]</code> selects the result for our only circuit.</dd></div>
+          <div class="row"><dt>.data.meas.get_counts()</dt><dd><code>data</code> holds one bit array per classical register, named after the register (<code>meas</code>). <code>get_counts()</code> converts it to a dictionary of bitstrings, with qubit 0 as the rightmost character.</dd></div>
+          <div class="row"><dt>hellinger_fidelity(p, q)</dt><dd>Implements $F_H=(\sum_x\sqrt{p_xq_x})^2$ over the union of observed outcomes. Missing outcomes contribute zero.</dd></div>
+          <div class="row"><dt>CouplingMap.from_line(4)</dt><dd>Describes a device whose qubits form the chain 0-1-2-3, with two-qubit gates allowed only between neighbours.</dd></div>
+          <div class="row"><dt>generate_preset_pass_manager(...)</dt><dd>Builds the staged compiler: layout (which logical qubit goes where), routing (SWAP insertion), translation to <code>basis_gates</code> and optimisation. <code>optimization_level=1</code> is light optimisation and <code>seed_transpiler</code> fixes the randomised layout and routing choices.</dd></div>
+          <div class="row"><dt>pm.run(ghz4)</dt><dd>Returns the compiled circuit on physical qubits. <code>depth()</code> counts layers of parallel gates and <code>count_ops()</code> reports how many of each gate remain, so you can read off the <code>cx</code> overhead from routing.</dd></div>
+          <div class="row"><dt>partial_trace(state, [1])</dt><dd>Traces out qubit 1 and returns the reduced <code>DensityMatrix</code> of qubit 0. <code>purity()</code> returns $\Tr\rho^2$, and $r=\sqrt{2\gamma-1}$ converts it to a Bloch-vector length (Problem 2).</dd></div>
+          <div class="row"><dt>plot_histogram, plot_bloch_multivector</dt><dd>The histogram shows the two correlated outcomes. The Bloch plot draws one vector per qubit; for the Bell state both have length zero, so you see two empty spheres.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.2 Cirq ---------- -->
+      <h3>4.2 Cirq: moments, sampling and noise-induced fidelity decay</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_2_cirq_noise.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.2: Bell state in Cirq, sampling, and depolarising-noise benchmark
+# Requires: cirq-core, numpy, matplotlib
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+import cirq
+
+# 1) Qubits and circuit
+q0, q1 = cirq.LineQubit.range(2)
+bell = cirq.Circuit(
+    cirq.H(q0),            # Hadamard on the first qubit
+    cirq.CNOT(q0, q1),     # control q0, target q1 (cannot share a moment with H)
+)
+print(bell)
+
+# 2) Ideal state and fidelity with the analytic target
+ideal_state = cirq.Simulator().simulate(bell).final_state_vector
+print("State:", cirq.dirac_notation(ideal_state))
+target = np.array([1, 0, 0, 1], dtype=complex) / np.sqrt(2)
+print("Ideal fidelity:", abs(np.vdot(target, ideal_state)) ** 2)
+
+# 3) Sampling: append a measurement and run many repetitions
+measured = bell.copy()
+measured.append(cirq.measure(q0, q1, key="m"))
+result = cirq.Simulator(seed=2026).run(measured, repetitions=4096)
+hist = result.histogram(key="m")                       # Counter keyed by integers {0, 3}
+counts = {format(k, "02b"): v for k, v in hist.items()}   # integers to bitstrings
+print("Counts:", counts)
+
+# 4) Noise benchmark: depolarising channel after every moment, exact density matrix
+p_values = np.linspace(0.0, 0.10, 11)
+simulator = cirq.DensityMatrixSimulator()
+fidelity = []
+for p in p_values:
+    noise = cirq.ConstantQubitNoiseModel(cirq.depolarize(p=p))
+    noisy_bell = bell.with_noise(noise)
+    rho = simulator.simulate(noisy_bell).final_density_matrix
+    fidelity.append(float(np.real(target.conj() @ rho @ target)))   # F = target^dagger rho target
+
+first_order = 1 - (10 / 3) * p_values                  # analytic small-p estimate
+print(f"{'p':&gt;6} {'F exact':&gt;9} {'1 - 10p/3':&gt;10}")
+for p, f, fo in zip(p_values, fidelity, first_order):
+    print(f"{p:6.3f} {f:9.5f} {fo:10.5f}")
+
+# 5) Visualisation
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+axes[0].bar(list(counts.keys()), list(counts.values()), color="#3a48c8")
+axes[0].set_title("Sampled Bell state (4096 repetitions)")
+axes[0].set_xlabel("bitstring (qubit order: q0 q1)")
+axes[0].set_ylabel("counts")
+axes[1].plot(p_values, fidelity, "o-", color="#3a48c8", label="exact (density matrix)")
+axes[1].plot(p_values, first_order, "--", color="#b01c1c", label="first order: 1 - 10p/3")
+axes[1].set_xlabel("depolarising probability p per qubit per moment")
+axes[1].set_ylabel("fidelity with |Phi+>")
+axes[1].legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>cirq.LineQubit.range(2)</dt><dd>Creates qubits labelled 0 and 1 on a line. Cirq orders qubits by their labels, and that order defines the tensor-product order (first qubit is most significant).</dd></div>
+          <div class="row"><dt>cirq.Circuit(cirq.H(q0), cirq.CNOT(q0, q1))</dt><dd>Operations are packed into <em>moments</em>, groups of gates that act in parallel. The CNOT touches <code>q0</code> too, so it lands in a second moment after the Hadamard.</dd></div>
+          <div class="row"><dt>cirq.Simulator().simulate(bell)</dt><dd>Runs the unitary circuit and returns a result object; <code>.final_state_vector</code> is a NumPy array of 4 amplitudes. Cirq's default precision is complex64, so fidelities can differ from 1 by about $10^{-7}$.</dd></div>
+          <div class="row"><dt>cirq.dirac_notation(ideal_state)</dt><dd>Formats the vector as a readable superposition, for example <code>0.71|00⟩ + 0.71|11⟩</code>.</dd></div>
+          <div class="row"><dt>np.vdot(target, ideal_state)</dt><dd>Computes $\braket{\text{target}}{\text{state}}$. <code>vdot</code> conjugates its first argument, which is what an inner product needs; <code>abs(...)**2</code> then gives the fidelity.</dd></div>
+          <div class="row"><dt>measured.append(cirq.measure(q0, q1, key="m"))</dt><dd>Adds a joint measurement of both qubits and stores the outcomes under the key <code>"m"</code>. We copy the circuit first so the unitary <code>bell</code> remains available for the density-matrix runs.</dd></div>
+          <div class="row"><dt>Simulator(seed=2026).run(..., repetitions=4096)</dt><dd>Executes the circuit 4096 times, drawing a fresh sample each time. <code>repetitions</code> is Cirq's name for shots.</dd></div>
+          <div class="row"><dt>result.histogram(key="m")</dt><dd>Returns a <code>Counter</code> mapping the integer value of each outcome (qubits read as a big-endian binary number) to its count. <code>format(k, "02b")</code> turns 0 and 3 into <code>00</code> and <code>11</code>.</dd></div>
+          <div class="row"><dt>cirq.depolarize(p=p)</dt><dd>A single-qubit channel: with probability $p$ apply a random Pauli (X, Y or Z, each with probability $p/3$), otherwise do nothing.</dd></div>
+          <div class="row"><dt>ConstantQubitNoiseModel(...) and with_noise(...)</dt><dd>The noise model places the channel on every qubit in a new moment after each moment of the circuit, including idle qubits. <code>with_noise</code> returns the noisy copy and leaves <code>bell</code> unchanged.</dd></div>
+          <div class="row"><dt>DensityMatrixSimulator().simulate(...)</dt><dd>Tracks the full density matrix $\rho$, which is required once channels make the state mixed. <code>final_density_matrix</code> is a $4\times4$ array.</dd></div>
+          <div class="row"><dt>target.conj() @ rho @ target</dt><dd>Evaluates $\braket{\Phi^+|\rho|\Phi^+}$, the fidelity of a mixed state with a pure target. The result is real up to rounding, so we take <code>np.real</code>.</dd></div>
+          <div class="row"><dt>first_order = 1 - (10 / 3) * p_values</dt><dd>The analytic estimate from Section 2.6. It agrees with the exact curve at small $p$ and drifts at larger $p$ because multiple-error terms start to matter.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.3 PennyLane ---------- -->
+      <h3>4.3 PennyLane: a parametrised circuit, entanglement entropy and Bloch length</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_3_pennylane_tilted_bell.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.3: tilted Bell family in PennyLane (state, counts, expectation values)
+# Requires: pennylane, numpy, matplotlib
+# Note: recent PennyLane docs import the package as "qp"; the calls are identical.
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+import pennylane as qml
+
+dev = qml.device("default.qubit", wires=2, seed=2026)      # exact simulator, analytic mode
+
+@qml.qnode(dev)
+def tilted_bell(theta):
+    qml.RY(theta, wires=0)         # cos(theta/2)|0> + sin(theta/2)|1> on wire 0
+    qml.CNOT(wires=[0, 1])         # copies the branch label onto wire 1
+    return qml.state()
+
+@qml.qnode(dev)
+def bloch_vector_q0(theta):
+    qml.RY(theta, wires=0)
+    qml.CNOT(wires=[0, 1])
+    return (qml.expval(qml.PauliX(0)),
+            qml.expval(qml.PauliY(0)),
+            qml.expval(qml.PauliZ(0)))
+
+@qml.set_shots(shots=4096)                                  # finite-shot version of the Bell circuit
+@qml.qnode(dev)
+def bell_counts():
+    qml.Hadamard(wires=0)
+    qml.CNOT(wires=[0, 1])
+    return qml.counts()
+
+print(qml.draw(tilted_bell)(np.pi / 4))
+print("Bell counts (4096 shots):", bell_counts())
+
+# Sweep theta from 0 to pi and compare numerics with analytic results
+target = np.array([1, 0, 0, 1]) / np.sqrt(2)
+thetas = np.linspace(0, np.pi, 41)
+fid_numeric, entropy, bloch_len = [], [], []
+for theta in thetas:
+    psi = np.array(tilted_bell(theta))
+    fid_numeric.append(abs(np.vdot(target, psi)) ** 2)
+
+    amplitudes = psi.reshape(2, 2)                          # rows: wire 0, columns: wire 1
+    rho_a = amplitudes @ amplitudes.conj().T                # partial trace over wire 1
+    weights = np.linalg.eigvalsh(rho_a)
+    weights = weights[weights &gt; 1e-12]                      # drop zeros so log2 is defined
+    entropy.append(float(-np.sum(weights * np.log2(weights))))
+
+    bloch_len.append(float(np.linalg.norm(np.array(bloch_vector_q0(theta)))))
+
+fid_analytic = (1 + np.sin(thetas)) / 2
+print("max |F_numeric - F_analytic| =", np.max(np.abs(np.array(fid_numeric) - fid_analytic)))
+
+# Visualisation
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+axes[0].plot(thetas, fid_analytic, "-", color="#3a48c8", label="analytic (1 + sin θ) / 2")
+axes[0].plot(thetas, fid_numeric, "o", color="#b01c1c", markersize=4, label="PennyLane state")
+axes[0].set_xlabel("θ (rad)")
+axes[0].set_ylabel("fidelity with |Phi+>")
+axes[0].legend()
+axes[1].plot(thetas, entropy, color="#0f6f68", label="entanglement entropy (ebit)")
+axes[1].plot(thetas, bloch_len, color="#9a4a07", label="Bloch length of wire 0")
+axes[1].axvline(np.pi / 2, color="#94a3b8", linestyle=":")
+axes[1].set_xlabel("θ (rad)")
+axes[1].legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>qml.device("default.qubit", wires=2, seed=2026)</dt><dd>Creates PennyLane's built-in state-vector simulator with two wires. The seed fixes the sampling randomness. No <code>shots</code> are given, so QNodes run in analytic mode and return exact values.</dd></div>
+          <div class="row"><dt>@qml.qnode(dev)</dt><dd>Turns an ordinary Python function containing quantum operations into a <code>QNode</code>: a circuit bound to the device that can be called like a function and differentiated.</dd></div>
+          <div class="row"><dt>qml.RY(theta, wires=0)</dt><dd>Applies $R_Y(\theta)$, giving $\cos\tfrac{\theta}{2}\ket{0}+\sin\tfrac{\theta}{2}\ket{1}$. After the CNOT the state is $\cos\tfrac{\theta}{2}\ket{00}+\sin\tfrac{\theta}{2}\ket{11}$, so $\alpha=\theta/2$ in Section 3.</dd></div>
+          <div class="row"><dt>return qml.state()</dt><dd>Returns the full 4-component state vector in wire order (wire 0 is the most significant index).</dd></div>
+          <div class="row"><dt>return (qml.expval(qml.PauliX(0)), ...)</dt><dd>Returns the expectation values $\langle X\rangle,\langle Y\rangle,\langle Z\rangle$ of wire 0. Together they are the Bloch vector of that qubit, and its length is $|\vec r|$.</dd></div>
+          <div class="row"><dt>@qml.set_shots(shots=4096)</dt><dd>Switches this QNode to finite-shot mode. It is stacked <em>above</em> <code>@qml.qnode(dev)</code> so it wraps the finished QNode.</dd></div>
+          <div class="row"><dt>return qml.counts()</dt><dd>Returns a dictionary of observed bitstrings and counts over all wires, written in wire order, so wire 0 is the left character.</dd></div>
+          <div class="row"><dt>qml.draw(tilted_bell)(np.pi / 4)</dt><dd>Returns a text drawing of the circuit for the given parameter value. Note that you call the result with the QNode's arguments.</dd></div>
+          <div class="row"><dt>psi.reshape(2, 2)</dt><dd>Reinterprets the 4 amplitudes as a $2\times2$ matrix $M$ with $\psi_{ab}=M_{ab}$. For a pure bipartite state, $\rho_A=MM^\dagger$ is exactly the partial trace over the second wire.</dd></div>
+          <div class="row"><dt>np.linalg.eigvalsh(rho_a)</dt><dd>Returns the real eigenvalues of a Hermitian matrix. They are the Schmidt weights $\cos^2\tfrac{\theta}{2}$ and $\sin^2\tfrac{\theta}{2}$.</dd></div>
+          <div class="row"><dt>weights[weights &gt; 1e-12]</dt><dd>Removes numerically zero eigenvalues, because $0\log_2 0$ would produce <code>nan</code> although its limit is 0.</dd></div>
+          <div class="row"><dt>fid_analytic = (1 + np.sin(thetas)) / 2</dt><dd>The closed form $F(\theta)=\cos^2(\tfrac{\theta}{2}-\tfrac{\pi}{4})=\tfrac12(1+\sin\theta)$ from Problem 1. The printed maximum error should be at the level of $10^{-16}$.</dd></div>
+          <div class="row"><dt>axvline(np.pi / 2)</dt><dd>Marks $\theta=\pi/2$, the perfect Bell state: fidelity 1, entropy 1 ebit and Bloch length 0 all coincide there.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.4 Endianness ---------- -->
+      <h3>4.4 Endianness check: one physical state, three printed answers</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_4_endianness.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.4: apply X to the FIRST qubit only and see how each library prints it
+# ---------------------------------------------------------------------
+import cirq
+import pennylane as qml
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+# Qiskit: qubit 0 is the rightmost character
+qc = QuantumCircuit(2)
+qc.x(0)
+qc.measure_all()
+qiskit_counts = StatevectorSampler(seed=1).run([qc], shots=100).result()[0].data.meas.get_counts()
+
+# Cirq: qubits appear in the order passed to measure()
+a, b = cirq.LineQubit.range(2)
+circuit = cirq.Circuit(cirq.X(a), cirq.measure(a, b, key="m"))
+cirq_hist = cirq.Simulator(seed=1).run(circuit, repetitions=100).histogram(key="m")
+cirq_counts = {format(k, "02b"): v for k, v in cirq_hist.items()}
+
+# PennyLane: wires appear in the order passed to counts()
+dev = qml.device("default.qubit", wires=2, seed=1)
+
+@qml.set_shots(shots=100)
+@qml.qnode(dev)
+def x_on_wire_zero():
+    qml.PauliX(wires=0)
+    return qml.counts(wires=[0, 1])
+
+pennylane_counts = dict(x_on_wire_zero())
+
+print("Qiskit   :", qiskit_counts)      # {'01': 100}
+print("Cirq     :", cirq_counts)        # {'10': 100}
+print("PennyLane:", pennylane_counts)   # {'10': 100}
+
+# Rule of thumb: to compare Qiskit with the others, reverse the Qiskit strings
+qiskit_reordered = {bits[::-1]: n for bits, n in qiskit_counts.items()}
+print("Qiskit reversed:", qiskit_reordered)   # {'10': 100}
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>qc.x(0); qc.measure_all()</dt><dd>Flips qubit 0 to $\ket{1}$ and measures both qubits. Qiskit writes the result with qubit 0 on the right, so the bitstring is <code>01</code>.</dd></div>
+          <div class="row"><dt>cirq.measure(a, b, key="m")</dt><dd>Reads the qubits in the order listed. The outcome array is <code>[1, 0]</code>, which as an integer is 2, so <code>format(2, "02b")</code> prints <code>10</code>.</dd></div>
+          <div class="row"><dt>qml.counts(wires=[0, 1])</dt><dd>Lists wire 0 first, so the flipped wire is the left character: <code>10</code>. Passing <code>wires=[1, 0]</code> would reverse it.</dd></div>
+          <div class="row"><dt>dict(x_on_wire_zero())</dt><dd>Executes the QNode and converts the returned counts to a plain dictionary so all three libraries print alike.</dd></div>
+          <div class="row"><dt>bits[::-1]</dt><dd>Python slice that reverses a string. Reversing every Qiskit key puts qubit 0 on the left, matching Cirq and PennyLane. Always normalise ordering before comparing histograms across frameworks.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.5 Benchmark ---------- -->
+      <h3>4.5 Cross-framework benchmark: GHZ accuracy and run time</h3>
+      <p>GHZ outcomes are symmetric under bit reversal, so the endianness trap does not affect the fidelity comparison. The script discards a warm-up run, seeds every simulator and repeats each measurement.</p>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_5_benchmark.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.5: benchmark GHZ preparation across Qiskit, Cirq and PennyLane
+# ---------------------------------------------------------------------
+import time
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+def hellinger_fidelity(p, q):
+    keys = set(p) | set(q)
+    return sum(np.sqrt(p.get(k, 0.0) * q.get(k, 0.0)) for k in keys) ** 2
+
+
+def ghz_ideal(n):
+    return {"0" * n: 0.5, "1" * n: 0.5}
+
+
+def run_qiskit(n, shots, seed):
+    from qiskit import QuantumCircuit
+    from qiskit.primitives import StatevectorSampler
+    qc = QuantumCircuit(n)
+    qc.h(0)
+    for k in range(n - 1):
+        qc.cx(k, k + 1)
+    qc.measure_all()
+    result = StatevectorSampler(seed=seed).run([qc], shots=shots).result()[0]
+    return dict(result.data.meas.get_counts())
+
+
+def run_cirq(n, shots, seed):
+    import cirq
+    qubits = cirq.LineQubit.range(n)
+    circuit = cirq.Circuit(
+        cirq.H(qubits[0]),
+        [cirq.CNOT(qubits[k], qubits[k + 1]) for k in range(n - 1)],
+        cirq.measure(*qubits, key="m"),
+    )
+    hist = cirq.Simulator(seed=seed).run(circuit, repetitions=shots).histogram(key="m")
+    return {format(k, f"0{n}b"): int(v) for k, v in hist.items()}
+
+
+def run_pennylane(n, shots, seed):
+    import pennylane as qml
+    dev = qml.device("default.qubit", wires=n, seed=seed)
+
+    @qml.set_shots(shots=shots)
+    @qml.qnode(dev)
+    def circuit():
+        qml.Hadamard(wires=0)
+        for k in range(n - 1):
+            qml.CNOT(wires=[k, k + 1])
+        return qml.counts(wires=list(range(n)))
+
+    return {bits: int(count) for bits, count in circuit().items()}
+
+
+RUNNERS = {"Qiskit": run_qiskit, "Cirq": run_cirq, "PennyLane": run_pennylane}
+
+
+def benchmark(n_qubits=4, shots=8192, repeats=5):
+    rows = {}
+    for name, runner in RUNNERS.items():
+        runner(n_qubits, 128, 0)                       # warm-up: pays one-off import and setup costs
+        times, fidelities = [], []
+        for r in range(repeats):
+            start = time.perf_counter()
+            counts = runner(n_qubits, shots, seed=1000 + r)
+            times.append(time.perf_counter() - start)
+            total = sum(counts.values())
+            probs = {bits: c / total for bits, c in counts.items()}
+            fidelities.append(hellinger_fidelity(probs, ghz_ideal(n_qubits)))
+        rows[name] = (np.mean(times), np.std(times), np.mean(fidelities), np.std(fidelities))
+    return rows
+
+
+if __name__ == "__main__":
+    n_qubits, shots = 4, 8192
+    rows = benchmark(n_qubits=n_qubits, shots=shots, repeats=5)
+
+    print(f"GHZ-{n_qubits}, {shots} shots, 5 repeats")
+    print(f"{'framework':&lt;10} {'time (ms)':&gt;12} {'1 - F_H':&gt;12}")
+    for name, (t_mean, t_std, f_mean, f_std) in rows.items():
+        print(f"{name:&lt;10} {t_mean * 1e3:7.1f} ± {t_std * 1e3:4.1f} {1 - f_mean:12.2e}")
+    print(f"statistical expectation 1/(4N) = {1 / (4 * shots):.2e}")
+
+    names = list(rows)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+    axes[0].bar(names, [rows[k][0] * 1e3 for k in names],
+                yerr=[rows[k][1] * 1e3 for k in names], capsize=4, color="#3a48c8")
+    axes[0].set_ylabel("wall-clock time per run (ms)")
+    axes[1].bar(names, [rows[k][2] for k in names],
+                yerr=[rows[k][3] for k in names], capsize=4, color="#0f6f68")
+    axes[1].set_ylim(1 - 10 / (4 * shots), 1 + 1 / (4 * shots))
+    axes[1].set_ylabel("Hellinger fidelity vs ideal GHZ")
+    plt.tight_layout()
+    plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>ghz_ideal(n)</dt><dd>Returns the exact outcome distribution of $\ket{\mathrm{GHZ}_n}$: all zeros and all ones, each with probability one half.</dd></div>
+          <div class="row"><dt>imports inside each run_* function</dt><dd>Lets you delete a runner from <code>RUNNERS</code> and run the benchmark with only the libraries you have installed. It also keeps each framework's import cost out of the timed region.</dd></div>
+          <div class="row"><dt>for k in range(n - 1): qc.cx(k, k + 1)</dt><dd>Builds the chain form of GHZ with $n-1$ CNOTs between neighbours, the cheapest form on linear connectivity.</dd></div>
+          <div class="row"><dt>cirq.Circuit(H, [list of CNOTs], measure)</dt><dd>Cirq accepts nested lists of operations as an "op tree" and flattens them into moments. <code>measure(*qubits, ...)</code> unpacks all qubits into one measurement.</dd></div>
+          <div class="row"><dt>{format(k, f"0{n}b"): int(v) ...}</dt><dd>The inner f-string builds the format spec (for $n=4$, <code>"04b"</code>), padding integers to $n$ binary digits so Cirq's outputs become comparable bitstrings.</dd></div>
+          <div class="row"><dt>qml.counts(wires=list(range(n)))</dt><dd>Counts over all wires in wire order. The conversion <code>int(count)</code> removes NumPy integer types so arithmetic is uniform.</dd></div>
+          <div class="row"><dt>runner(n_qubits, 128, 0)</dt><dd>A warm-up call whose time is discarded. The first call in a process often includes lazy imports and caching, which would unfairly penalise whichever framework runs first.</dd></div>
+          <div class="row"><dt>time.perf_counter()</dt><dd>A monotonic high-resolution clock suited to measuring short durations; wall-clock time of the whole circuit-build-and-run function is recorded.</dd></div>
+          <div class="row"><dt>seed=1000 + r</dt><dd>A different but reproducible seed for each repeat, so the repeats sample the shot noise rather than repeating one outcome.</dd></div>
+          <div class="row"><dt>np.mean, np.std over repeats</dt><dd>Reports both the central value and the spread. Differences smaller than the spread are not evidence that one framework is faster.</dd></div>
+          <div class="row"><dt>1 / (4 * shots)</dt><dd>The expected value of $1-F_H$ for an ideal sampler from Section 2.5. Each framework's measured infidelity should scatter around this number, since it is pure shot noise.</dd></div>
+          <div class="row"><dt>set_ylim(1 - 10/(4N), 1 + 1/(4N))</dt><dd>Zooms the fidelity axis to the scale where shot noise lives. Without this the bars would all look identical.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- =====================================================  5  -->
+    <section id="s5" aria-labelledby="s5-h">
+      <h2 id="s5-h"><span class="sec-num">5</span>Interactive coding challenge</h2>
+
+      <div class="exercise">
+        <h3 style="margin-top:0">Challenge: does circuit shape change compiled cost?</h3>
+        <p>Using Qiskit only, compare two logically equivalent GHZ constructions on linear hardware. Write a function <code>benchmark_layouts(n_values, shots=8192, seed=7)</code> that returns a list of dictionaries, one for each pair of qubit number $n$ and topology, and then print the results as a table.</p>
+        <ol>
+          <li>For each $n$, build a <strong>chain</strong> GHZ circuit (<code>H</code> on qubit 0, then CNOT from qubit $k$ to $k+1$) and a <strong>fan-out</strong> GHZ circuit (<code>H</code> on qubit 0, then CNOT from qubit 0 to every other qubit). Add <code>measure_all()</code> to both.</li>
+          <li>Transpile each with <code>generate_preset_pass_manager</code> using <code>optimization_level=1</code>, <code>basis_gates=["rz","sx","x","cx"]</code>, a linear <code>CouplingMap</code> of $n$ qubits, and a fixed <code>seed_transpiler</code>.</li>
+          <li>Record the compiled depth and the number of <code>cx</code> gates in the transpiled circuit.</li>
+          <li>Run the <em>transpiled</em> circuit with <code>StatevectorSampler</code> and compute the Hellinger fidelity against the ideal GHZ distribution.</li>
+          <li>Run $n=2,\dots,6$ and answer: for which $n$ does the fan-out form cost more than $n-1$ CNOTs, and why?</li>
+        </ol>
+        <p>Before revealing the solution, predict the CNOT count of the chain form for each $n$.</p>
+
+        <button type="button" class="btn secondary" id="reveal-btn" aria-expanded="false" aria-controls="reveal-panel">Reveal solution &amp; walkthrough</button>
+
+        <div id="reveal-panel" hidden>
+          <figure class="codeblock">
+            <figcaption><span>challenge_solution.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+from qiskit.transpiler import CouplingMap
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+
+
+def hellinger_fidelity(p, q):
+    keys = set(p) | set(q)
+    return sum(np.sqrt(p.get(k, 0.0) * q.get(k, 0.0)) for k in keys) ** 2
+
+
+def ghz_circuit(n, topology):
+    qc = QuantumCircuit(n)
+    qc.h(0)
+    if topology == "chain":
+        for k in range(n - 1):
+            qc.cx(k, k + 1)          # neighbours only: a path graph
+    elif topology == "fanout":
+        for k in range(1, n):
+            qc.cx(0, k)              # qubit 0 talks to everyone: a star graph
+    else:
+        raise ValueError("topology must be 'chain' or 'fanout'")
+    qc.measure_all()
+    return qc
+
+
+def benchmark_layouts(n_values, shots=8192, seed=7):
+    basis = ["rz", "sx", "x", "cx"]
+    rows = []
+    for n in n_values:
+        pm = generate_preset_pass_manager(
+            optimization_level=1,
+            basis_gates=basis,
+            coupling_map=CouplingMap.from_line(n),
+            seed_transpiler=seed,
+        )
+        ideal = {"0" * n: 0.5, "1" * n: 0.5}
+        for topology in ("chain", "fanout"):
+            isa = pm.run(ghz_circuit(n, topology))
+            counts = StatevectorSampler(seed=seed).run([isa], shots=shots).result()[0].data.meas.get_counts()
+            probs = {bits: c / shots for bits, c in counts.items()}
+            rows.append({
+                "n": n,
+                "topology": topology,
+                "depth": isa.depth(),
+                "cx": isa.count_ops().get("cx", 0),
+                "fidelity": hellinger_fidelity(probs, ideal),
+            })
+    return rows
+
+
+rows = benchmark_layouts(range(2, 7))
+print(f"{'n':&gt;3} {'topology':&gt;9} {'depth':&gt;6} {'cx':&gt;4} {'1 - F_H':&gt;10}")
+for r in rows:
+    print(f"{r['n']:3d} {r['topology']:&gt;9} {r['depth']:6d} {r['cx']:4d} {1 - r['fidelity']:10.2e}")
+</code></pre>
+          </figure>
+
+          <div class="breakdown">
+            <h4>Conceptual walkthrough</h4>
+            <dl>
+              <div class="row"><dt>Chain: expected $n-1$ CNOTs</dt><dd>The chain's interaction graph is a path, and a path embeds exactly into a linear coupling map. The layout stage can place logical qubit $k$ on physical qubit $k$, so no routing is needed and the compiled circuit contains exactly $n-1$ <code>cx</code> gates (plus single-qubit gates that replace <code>H</code>).</dd></div>
+              <div class="row"><dt>Fan-out: why it costs more</dt><dd>The fan-out graph is a star with qubit 0 at the centre. A qubit on a line has at most two neighbours, so a star with three or more leaves ($n\ge4$) cannot be embedded. The router must insert SWAPs, and each SWAP decomposes into three CNOTs, so for $n\ge4$ expect more than $n-1$ <code>cx</code> gates and a larger depth. For $n=3$ the layout stage can put the centre of the star on the middle qubit of the line, so the overhead may vanish; this is a good example of layout choice mattering.</dd></div>
+              <div class="row"><dt>Why the fidelity barely changes</dt><dd>The sampler is noise-free, so both compiled circuits produce the correct GHZ distribution. The infidelity should be shot noise only, about $1/(4N)\approx3\times10^{-5}$. On a real device the extra CNOTs of the fan-out form would each add error, so its fidelity would be lower. That hardware effect is the reason compiled two-qubit gate count is the metric to watch.</dd></div>
+              <div class="row"><dt>Sampling the transpiled circuit</dt><dd>The transpiled circuit still has the <code>meas</code> register, and routing preserves the mapping from physical qubits to classical bits, so the bitstrings have the same meaning as before compilation.</dd></div>
+              <div class="row"><dt>Extension</dt><dd>Change <code>optimization_level</code> to 3 and compare. Higher levels may re-synthesise two-qubit blocks and reduce the overhead, which is a useful experiment in its own right.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================  6  -->
+    <section id="s6" aria-labelledby="s6-h">
+      <h2 id="s6-h"><span class="sec-num">6</span>Interactive knowledge check</h2>
+      <p>Choose one option for each question and press <strong>Check answer</strong>. You can change your choice and check again.</p>
+      <div id="quiz"></div>
+      <p id="score" aria-live="polite">Correct so far: 0 of 4</p>
+    </section>
+
+    <footer class="page-foot">
+      <p>QT-03 &amp; 04: Quantum Programming and Technologies Lab, Module 01. Code targets the Qiskit V2 primitives, current Cirq, and PennyLane QNodes with <code>qml.set_shots</code>. If a call fails after a library upgrade, check that library's release notes first.</p>
+    </footer>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------
+     Minimal Python syntax highlighter (no external dependency)
+  ------------------------------------------------------------ */
+  var KEYWORDS = new Set(['and','as','assert','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','None','True','False']);
+  var BUILTINS = new Set(['print','range','len','dict','zip','enumerate','sum','max','min','abs','float','int','str','list','set','sorted','format','tuple','ValueError']);
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightPython(src) {
+    var re = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?''')|((?:[fFrRbB]{1,2})?(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(@[A-Za-z_][\w.]*)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var t = m[0], e = esc(t);
+      if (m[1]) out += '<span class="tk-c">' + e + '</span>';
+      else if (m[2] || m[3]) out += '<span class="tk-s">' + e + '</span>';
+      else if (m[4]) out += '<span class="tk-d">' + e + '</span>';
+      else if (m[5]) out += '<span class="tk-n">' + e + '</span>';
+      else if (KEYWORDS.has(t)) out += '<span class="tk-k">' + e + '</span>';
+      else if (BUILTINS.has(t)) out += '<span class="tk-b">' + e + '</span>';
+      else if (src.charAt(re.lastIndex) === '(') out += '<span class="tk-f">' + e + '</span>';
+      else out += e;
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  document.querySelectorAll('figure.codeblock').forEach(function (fig) {
+    var code = fig.querySelector('code');
+    var raw = code.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
+    code.innerHTML = highlightPython(raw);
+    var btn = fig.querySelector('button.copy');
+    btn.addEventListener('click', function () {
+      var done = function (msg) {
+        btn.textContent = msg;
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+      } else {
+        done('Copy failed');
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------
+     MathJax helper (safe to call before the library has loaded)
+  ------------------------------------------------------------ */
+  function typeset(el) {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([el]).catch(function () {});
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Exercise: reveal / hide solution
+  ------------------------------------------------------------ */
+  var revealBtn = document.getElementById('reveal-btn');
+  var revealPanel = document.getElementById('reveal-panel');
+  revealBtn.addEventListener('click', function () {
+    var opening = revealPanel.hidden;
+    revealPanel.hidden = !opening;
+    revealBtn.setAttribute('aria-expanded', String(opening));
+    revealBtn.textContent = opening ? 'Hide solution & walkthrough' : 'Reveal solution & walkthrough';
+    if (opening) typeset(revealPanel);
+  });
+
+  /* ------------------------------------------------------------
+     Quiz
+  ------------------------------------------------------------ */
+  var QUIZ = [
+    {
+      id: 'q1',
+      stem: 'In Qiskit you build <code>qc = QuantumCircuit(2)</code>, apply <code>qc.x(0)</code>, call <code>qc.measure_all()</code> and run 100 shots on <code>StatevectorSampler</code>. Which bitstring is returned on every shot?',
+      options: [
+        { text: '<code>00</code>', correct: false,
+          why: '<p>This would mean no qubit was flipped. The X gate maps $\\ket{0}\\to\\ket{1}$ on qubit 0, and the simulator is noise-free, so the result is deterministic and it is not <code>00</code>.</p>' },
+        { text: '<code>01</code>', correct: true,
+          why: '<p>X flips qubit 0 only. Qiskit prints bitstrings little-endian, so qubit 0 is the <em>rightmost</em> character: qubit 1 gives 0 and qubit 0 gives 1, producing <code>01</code> with probability 1.</p><p>Cirq and PennyLane would print <code>10</code> for the same physical state because they write the first qubit or wire first (Lab 4.4).</p>' },
+        { text: '<code>10</code>', correct: false,
+          why: '<p>This is what Cirq and PennyLane print when the first qubit is flipped, because they list the first qubit on the left. Qiskit puts qubit 0 on the right, so the same state appears as <code>01</code>. The correct answer is <code>01</code>.</p>' },
+        { text: '<code>11</code>', correct: false,
+          why: '<p>This would require X on both qubits. Only qubit 0 was flipped, so qubit 1 stays at 0 and the answer is <code>01</code>.</p>' }
+      ]
+    },
+    {
+      id: 'q2',
+      stem: 'What is the fidelity between the single-qubit states $\\ket{0}$ and $\\ket{+}=\\tfrac{1}{\\sqrt2}(\\ket{0}+\\ket{1})$?',
+      options: [
+        { text: '$0$', correct: false,
+          why: '<p>Fidelity 0 means orthogonal states, such as $\\ket{0}$ and $\\ket{1}$. Here $\\braket{0}{+}=\\tfrac{1}{\\sqrt2}\\neq0$, so the states overlap. The correct value is $\\tfrac12$.</p>' },
+        { text: '$\\tfrac{1}{\\sqrt2}\\approx0.707$', correct: false,
+          why: '<p>$0.707$ is the overlap <em>amplitude</em> $\\braket{0}{+}$. Fidelity is the squared modulus, $|\\braket{0}{+}|^2=\\tfrac12$. Forgetting the square is the commonest slip, and the same one appears in Problem 1.</p>' },
+        { text: '$\\tfrac12$', correct: true,
+          why: '<p>$\\braket{0}{+}=\\tfrac{1}{\\sqrt2}\\left(\\braket{0}{0}+\\braket{0}{1}\\right)=\\tfrac{1}{\\sqrt2}$, so $F=\\left|\\tfrac{1}{\\sqrt2}\\right|^2=\\tfrac12$. Physically, measuring $\\ket{+}$ in the computational basis gives 0 with probability one half, which is exactly the Born-rule overlap with $\\ket{0}$.</p>' },
+        { text: '$1$', correct: false,
+          why: '<p>Fidelity 1 means the states are identical up to a global phase. $\\ket{+}$ is an equal superposition, not $\\ket{0}$, so $F<1$. The correct value is $\\tfrac12$.</p>' }
+      ]
+    },
+    {
+      id: 'q3',
+      stem: 'An ideal circuit has $P(00)=0.5$. You estimate it from $N=2500$ shots. What is the standard error $\\sigma_{\\hat p}$?',
+      options: [
+        { text: '$0.0001$', correct: false,
+          why: '<p>$0.0001=p(1-p)/N=0.25/2500$ is the <em>variance</em>. The standard error is its square root, $\\sqrt{10^{-4}}=0.01$.</p>' },
+        { text: '$0.0004$', correct: false,
+          why: '<p>$0.0004=1/N$. That comes from dividing by $N$ instead of $\\sqrt N$ and dropping $\\sqrt{p(1-p)}$. Statistical error shrinks as $1/\\sqrt N$, so the answer is $0.01$.</p>' },
+        { text: '$0.01$', correct: true,
+          why: '<p>$\\sigma=\\sqrt{p(1-p)/N}=\\sqrt{0.25/2500}=\\sqrt{10^{-4}}=0.01$. Equivalently $0.5/\\sqrt{2500}=0.5/50$. To halve this error you would need four times as many shots (10 000).</p>' },
+        { text: '$0.02$', correct: false,
+          why: '<p>$0.02=1/\\sqrt{2500}$ omits the factor $\\sqrt{p(1-p)}=0.5$. The correct standard error is $0.5/\\sqrt{2500}=0.01$.</p>' }
+      ]
+    },
+    {
+      id: 'q4',
+      stem: 'For the Bell state $\\ket{\\Phi^+}$, what is the length of the Bloch vector of qubit 0 alone (the radius at which <code>plot_bloch_multivector</code> draws its arrow)?',
+      options: [
+        { text: '$1$', correct: false,
+          why: '<p>Length 1 means a pure single-qubit state on the sphere surface. But the Bell state is pure only for the <em>pair</em>. Each qubit by itself is maximally mixed, so its vector is not on the surface.</p>' },
+        { text: '$\\tfrac{1}{\\sqrt2}$', correct: false,
+          why: '<p>$\\tfrac{1}{\\sqrt2}$ is the amplitude of each branch of $\\ket{\\Phi^+}$, not a Bloch length. (A tilted state with $\\alpha=\\pi/8$ does give $0.707$ in Problem 2, but the perfect Bell state has $\\alpha=\\pi/4$.)</p>' },
+        { text: '$0$', correct: true,
+          why: '<p>Tracing out qubit 1 gives $\\rho_A=\\tfrac12 I$. Its purity is $\\gamma=\\tfrac12$, and $r=\\sqrt{2\\gamma-1}=0$. The vector sits at the centre of the sphere: all the information is in the correlations between the qubits, none in either qubit alone.</p>' },
+        { text: '$\\tfrac12$', correct: false,
+          why: '<p>$\\tfrac12$ is the purity $\\gamma$ and the diagonal entries of $\\rho_A$, not the Bloch length. Converting with $r=\\sqrt{2\\gamma-1}$ gives $0$.</p>' }
+      ]
+    }
+  ];
+
+  var quizRoot = document.getElementById('quiz');
+  var scoreEl = document.getElementById('score');
+  var results = {};
+
+  function updateScore() {
+    var n = 0;
+    QUIZ.forEach(function (q) { if (results[q.id]) n += 1; });
+    scoreEl.textContent = 'Correct so far: ' + n + ' of ' + QUIZ.length;
+  }
+
+  QUIZ.forEach(function (q, qi) {
+    var fs = document.createElement('fieldset');
+    fs.className = 'q-card';
+
+    var html = '<legend>Question ' + (qi + 1) + ' of ' + QUIZ.length + '</legend>';
+    html += '<p class="q-stem">' + q.stem + '</p>';
+    q.options.forEach(function (o, oi) {
+      var inputId = q.id + '-opt-' + oi;
+      html += '<label class="q-option" for="' + inputId + '">' +
+              '<input type="radio" id="' + inputId + '" name="' + q.id + '" value="' + oi + '">' +
+              '<span>' + o.text + '</span></label>';
+    });
+    html += '<div class="q-actions"><button type="button" class="btn">Check answer</button></div>';
+    html += '<div class="q-explain" role="status" aria-live="polite"></div>';
+    fs.innerHTML = html;
+    quizRoot.appendChild(fs);
+
+    var box = fs.querySelector('.q-explain');
+    var btn = fs.querySelector('button.btn');
+
+    function clearFeedback() {
+      fs.querySelectorAll('.q-option').forEach(function (l) { l.classList.remove('is-correct', 'is-wrong'); });
+      box.className = 'q-explain';
+      box.innerHTML = '';
+    }
+
+    fs.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.type === 'radio') {
+        clearFeedback();
+        delete results[q.id];
+        updateScore();
+      }
+    });
+
+    btn.addEventListener('click', function () {
+      var sel = fs.querySelector('input[type="radio"]:checked');
+      clearFeedback();
+      if (!sel) {
+        box.className = 'q-explain is-warn';
+        box.innerHTML = '<p class="q-verdict">No answer selected.</p><p>Pick one option, then press Check answer.</p>';
+        return;
+      }
+      var opt = q.options[Number(sel.value)];
+      sel.closest('.q-option').classList.add(opt.correct ? 'is-correct' : 'is-wrong');
+      box.className = 'q-explain ' + (opt.correct ? 'is-correct' : 'is-wrong');
+      box.innerHTML = '<p class="q-verdict">' + (opt.correct ? 'Correct.' : 'Incorrect.') + '</p>' + opt.why;
+      results[q.id] = opt.correct;
+      updateScore();
+      typeset(box);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 03 · Numerical Integration, Differential Equations, Linear Algebra and Probability in Quantum Algorithms</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+
+<!-- MathJax 3: configured before the library loads -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      macros: {
+        ket: ['{\\left|#1\\right\\rangle}', 1],
+        bra: ['{\\left\\langle #1\\right|}', 1],
+        braket: ['{\\left\\langle #1\\middle|#2\\right\\rangle}', 2],
+        Tr: '{\\operatorname{Tr}}'
+      }
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    --ink: #1b2235;
+    --ink-2: #48526e;
+    --paper: #f5f6fb;
+    --card: #ffffff;
+    --rule: #d8dcee;
+    --indigo: #3a48c8;
+    --indigo-deep: #27319a;
+    --indigo-soft: #eceefc;
+    --teal: #0f6f68;
+    --teal-soft: #e5f4f1;
+    --amber: #9a4a07;
+    --amber-soft: #fcf1dc;
+    --ok: #166534;
+    --ok-soft: #e4f5e9;
+    --bad: #b01c1c;
+    --bad-soft: #fde8e8;
+    --code-bg: #0f172a;
+    --code-bar: #1e293b;
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    margin: 0;
+  }
+  .skip-link { position: absolute; left: -999px; top: 0; background: var(--indigo); color: #fff; padding: .5rem 1rem; z-index: 50; }
+  .skip-link:focus { left: .5rem; top: .5rem; }
+
+  /* ---------- Header ---------- */
+  .masthead { background: var(--indigo-deep); color: #fff; }
+  .masthead .inner { max-width: 74rem; margin: 0 auto; padding: 2.75rem 1.5rem 2.5rem; }
+  .masthead .course-tag { font-family: system-ui, sans-serif; font-size: .9rem; color: #c9cffa; margin: 0 0 .75rem; }
+  .masthead h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.15; font-weight: 700; margin: 0 0 1rem; max-width: 22ch; letter-spacing: -0.01em; }
+  .masthead p.lede { max-width: 62ch; color: #e3e6ff; margin: 0; }
+
+  /* ---------- Layout ---------- */
+  .shell { max-width: 74rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  .toc { font-family: system-ui, sans-serif; font-size: .92rem; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: .4rem .75rem; color: var(--ink-2); text-decoration: none; border-left: 3px solid var(--rule); }
+  .toc a:hover, .toc a:focus-visible { color: var(--indigo-deep); border-left-color: var(--indigo); background: var(--indigo-soft); outline: none; }
+  .toc .toc-title { font-weight: 600; color: var(--ink); margin: 0 0 .5rem; }
+  @media (min-width: 1024px) {
+    .toc { position: sticky; top: 1.5rem; align-self: start; }
+  }
+  .content { min-width: 0; max-width: 52rem; }
+
+  /* ---------- Typography (scoped so Tailwind preflight cannot override) ---------- */
+  .course h2 { font-size: 1.85rem; line-height: 1.25; font-weight: 700; margin: 3.5rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--indigo); letter-spacing: -0.005em; }
+  .course h2 .sec-num { color: var(--indigo); margin-right: .5rem; }
+  .course h3 { font-size: 1.3rem; line-height: 1.3; font-weight: 600; margin: 2.25rem 0 .6rem; }
+  .course h4 { font-size: 1.08rem; font-weight: 600; margin: 1.5rem 0 .4rem; }
+  .course p { margin: 0 0 1rem; max-width: 68ch; }
+  .course ul, .course ol { margin: 0 0 1rem; padding-left: 1.4rem; max-width: 68ch; }
+  .course ul { list-style: disc; }
+  .course ol { list-style: decimal; }
+  .course li { margin-bottom: .35rem; }
+  .course a { color: var(--indigo-deep); }
+  .course code { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .86em; background: var(--indigo-soft); padding: .08em .35em; border-radius: 4px; }
+  .course pre code { background: none; padding: 0; font-size: inherit; }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .25rem 0; }
+
+  /* ---------- Callouts ---------- */
+  .callout { background: var(--indigo-soft); border-left: 5px solid var(--indigo); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem .6rem; margin: 1.5rem 0; }
+  .callout .callout-title { font-family: system-ui, sans-serif; font-weight: 700; font-size: .98rem; margin: 0 0 .5rem; color: var(--indigo-deep); }
+  .callout.note { background: var(--teal-soft); border-left-color: var(--teal); }
+  .callout.note .callout-title { color: var(--teal); }
+  .callout.warn { background: var(--amber-soft); border-left-color: var(--amber); }
+  .callout.warn .callout-title { color: var(--amber); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0 1.5rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+  .course table { border-collapse: collapse; width: 100%; font-size: .95rem; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .course th, .course td { text-align: left; padding: .6rem .85rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .course th { background: var(--indigo-soft); color: var(--indigo-deep); font-weight: 600; }
+  .course tr:last-child td { border-bottom: none; }
+
+  /* ---------- ASCII diagrams ---------- */
+  figure.diagram { margin: 1.25rem 0 1.5rem; }
+  figure.diagram pre { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; line-height: 1.35; color: var(--ink); margin: 0; }
+  figure.diagram figcaption { font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); margin-top: .5rem; }
+
+  /* ---------- Details / solutions ---------- */
+  .problem { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem 1.25rem; margin: 1.5rem 0; }
+  .problem h3 { margin-top: 0; }
+  .course details.solution { border: 1px solid var(--indigo); border-radius: 8px; margin-top: 1rem; background: #fbfbff; }
+  .course details.solution > summary { cursor: pointer; padding: .7rem 1rem; font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); list-style: none; }
+  .course details.solution > summary::-webkit-details-marker { display: none; }
+  .course details.solution > summary::before { content: '+'; display: inline-block; width: 1.4rem; font-weight: 700; }
+  .course details.solution[open] > summary::before { content: '\2212'; }
+  .course details.solution > summary:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 8px; }
+  .course details.solution .solution-body { padding: .25rem 1.25rem 1rem; border-top: 1px solid var(--rule); }
+  .deep-dive { background: var(--teal-soft); border-left: 5px solid var(--teal); border-radius: 0 8px 8px 0; padding: .9rem 1.2rem .4rem; margin: 1.25rem 0 .25rem; }
+  .deep-dive h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--teal); }
+
+  /* ---------- Code ---------- */
+  figure.codeblock { margin: 1.5rem 0 1rem; border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+  figure.codeblock figcaption { display: flex; justify-content: space-between; align-items: center; background: var(--code-bar); color: #cbd5e1; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; padding: .45rem .9rem; }
+  figure.codeblock button.copy { font-family: system-ui, sans-serif; font-size: .78rem; background: transparent; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: .2rem .65rem; cursor: pointer; }
+  figure.codeblock button.copy:hover { background: #334155; }
+  figure.codeblock button.copy:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+  figure.codeblock pre { margin: 0; padding: 1rem 1.1rem 1.2rem; overflow-x: auto; color: #e2e8f0; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.6; tab-size: 4; }
+  .tk-c { color: #94a3b8; font-style: italic; }
+  .tk-k { color: #c4b5fd; }
+  .tk-s { color: #86efac; }
+  .tk-n { color: #fdba74; }
+  .tk-b { color: #7dd3fc; }
+  .tk-f { color: #93c5fd; }
+  .tk-d { color: #f9a8d4; }
+
+  .breakdown { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.25rem .5rem; margin: 0 0 2rem; }
+  .breakdown h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--indigo-deep); }
+  .breakdown dl { margin: 0; }
+  .breakdown .row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .25rem 1.25rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+  .breakdown .row:first-of-type { border-top: none; }
+  .breakdown dt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; color: var(--indigo-deep); overflow-wrap: anywhere; line-height: 1.5; }
+  .breakdown dd { margin: 0; font-size: .98rem; line-height: 1.6; }
+  @media (max-width: 720px) { .breakdown .row { grid-template-columns: 1fr; } }
+
+  /* ---------- Exercise ---------- */
+  .exercise { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+  .btn { font-family: system-ui, sans-serif; font-weight: 600; font-size: .95rem; background: var(--indigo); color: #fff; border: none; border-radius: 8px; padding: .65rem 1.2rem; cursor: pointer; }
+  .btn:hover { background: var(--indigo-deep); }
+  .btn:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+  .btn.secondary { background: var(--card); color: var(--indigo-deep); border: 2px solid var(--indigo); }
+  .btn.secondary:hover { background: var(--indigo-soft); }
+  #reveal-panel { margin-top: 1.25rem; }
+
+  /* ---------- Quiz ---------- */
+  .q-card { border: 1px solid var(--rule); background: var(--card); border-radius: 10px; padding: 1.1rem 1.4rem 1.3rem; margin: 0 0 1.5rem; }
+  .q-card legend { font-weight: 600; padding: 0 .4rem; max-width: 100%; }
+  .q-stem { margin: .25rem 0 .9rem; }
+  .q-option { display: flex; gap: .75rem; align-items: flex-start; border: 2px solid var(--rule); border-radius: 8px; padding: .6rem .9rem; margin-bottom: .55rem; cursor: pointer; font-family: system-ui, sans-serif; font-size: .98rem; line-height: 1.5; background: #fff; }
+  .q-option:hover { border-color: var(--indigo); }
+  .q-option input { margin-top: .3rem; accent-color: var(--indigo); }
+  .q-option:focus-within { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .q-option.is-correct { border-color: var(--ok); background: var(--ok-soft); }
+  .q-option.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q-actions { margin-top: .9rem; }
+  .q-explain { margin-top: 1rem; border-radius: 8px; padding: .8rem 1.1rem .4rem; border: 2px solid transparent; }
+  .q-explain:empty { display: none; }
+  .q-explain.is-correct { background: var(--ok-soft); border-color: var(--ok); }
+  .q-explain.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .q-explain.is-warn { background: var(--amber-soft); border-color: var(--amber); }
+  .q-verdict { font-family: system-ui, sans-serif; font-weight: 700; margin-bottom: .4rem !important; }
+  .q-explain.is-correct .q-verdict { color: var(--ok); }
+  .q-explain.is-wrong .q-verdict { color: var(--bad); }
+  #score { font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); }
+
+  footer.page-foot { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1.25rem; font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); }
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to module content</a>
+
+<header class="masthead">
+  <div class="inner">
+    <p class="course-tag">QT-03 &amp; 04: Quantum Programming and Technologies Lab</p>
+    <h1>Module 03: Numerical Integration, Differential Equations, Linear Algebra, and Probability in Quantum Algorithms</h1>
+    <p class="lede">Four mathematical tools sit under almost every quantum algorithm. You will compute with each of them numerically, then see exactly where a quantum routine (amplitude estimation, Hamiltonian simulation, HHL) replaces a classical step and what it costs.</p>
+  </div>
+</header>
+
+<div class="shell">
+<div class="lg:grid lg:gap-10 pt-8" style="grid-template-columns: 14rem minmax(0, 1fr);">
+
+  <nav class="toc mb-8 lg:mb-0" aria-label="Module sections">
+    <p class="toc-title">In this module</p>
+    <ol>
+      <li><a href="#s1">1. Core definitions and prerequisites</a></li>
+      <li><a href="#s2">2. Concept deep-dive</a></li>
+      <li><a href="#s3">3. Solved analytical problems</a></li>
+      <li><a href="#s4">4. Programming lab</a></li>
+      <li><a href="#s5">5. Coding challenge</a></li>
+      <li><a href="#s6">6. Knowledge check</a></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="content course">
+
+    <div class="callout note">
+      <p class="callout-title">Learning outcomes</p>
+      <ul>
+        <li>Compare quadrature, Monte Carlo and quantum amplitude estimation by how the error shrinks with cost.</li>
+        <li>Solve the Schrödinger and Lindblad equations numerically and explain why unitarity, not just accuracy, decides which integrator to use.</li>
+        <li>Reproduce the linear algebra of HHL classically, and see how the condition number and phase-estimation resolution limit it.</li>
+        <li>Use probability bounds to budget shots, and measure the error of Trotterised time evolution.</li>
+      </ul>
+      <p><strong>Environment:</strong> Python 3.10 or newer with <code>numpy</code> and <code>matplotlib</code>. Only Lab 4.4b needs <code>qiskit</code> (<code>pip install qiskit</code>). Every other script is pure NumPy, so you can run the whole module without a quantum SDK.</p>
+    </div>
+
+    <!-- =====================================================  1  -->
+    <section id="s1" aria-labelledby="s1-h">
+      <h2 id="s1-h"><span class="sec-num">1</span>Core definitions and prerequisites</h2>
+
+      <p><strong>Prerequisites.</strong> Modules 01 and 02, calculus (Taylor series, the definite integral), eigenvalues and eigenvectors, the matrix exponential, and the basics of expectation and variance. Dirac notation is used throughout.</p>
+
+      <div class="callout">
+        <p class="callout-title">Definition: spectral decomposition and functions of matrices</p>
+        <p>A Hermitian matrix $A$ has real eigenvalues $\lambda_j$ and orthonormal eigenvectors $\ket{u_j}$:</p>
+        $$A=\sum_j\lambda_j\ket{u_j}\!\bra{u_j},\qquad f(A)=\sum_j f(\lambda_j)\ket{u_j}\!\bra{u_j},\qquad e^{-iAt}=\sum_j e^{-i\lambda_jt}\ket{u_j}\!\bra{u_j}.$$
+        <p>The last operator is unitary. For a positive-definite $A$ the <em>condition number</em> is $\kappa=\lambda_{\max}/\lambda_{\min}$ (in general, $\kappa=\sigma_{\max}/\sigma_{\min}$ for singular values). The spectral norm $\|M\|$ is the largest singular value.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: the equations of motion (units with $\hbar=1$)</p>
+        <p><strong>Schrödinger equation</strong> for a closed system:</p>
+        $$i\frac{d}{dt}\ket{\psi(t)}=H\ket{\psi(t)}\quad\Longrightarrow\quad\ket{\psi(t)}=e^{-iHt}\ket{\psi(0)}.$$
+        <p><strong>Lindblad equation</strong> for an open system with jump operators $L_k$:</p>
+        $$\frac{d\rho}{dt}=-i[H,\rho]+\sum_k\left(L_k\rho L_k^{\dagger}-\tfrac12\{L_k^{\dagger}L_k,\rho\}\right).$$
+        <p>Amplitude damping is $L=\sqrt{\gamma}\,\ket{0}\!\bra{1}$ with $\gamma=1/T_1$, which gives the population decay $\rho_{11}(t)=e^{-t/T_1}$ you met in Module 02.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: integration, quadrature and Monte Carlo</p>
+        <p>A <em>quadrature rule</em> approximates $I=\int_0^1f(x)\,dx\approx\sum_iw_if(x_i)$. The composite trapezoid rule with $n$ panels has error $O(h^2)$ with $h=1/n$, Simpson's rule has error $O(h^4)$, and $n$-node Gauss&ndash;Legendre is exact for polynomials of degree up to $2n-1$.</p>
+        <p>The <em>Monte Carlo</em> estimator uses random points $x_i$:</p>
+        $$\hat I_N=\frac1N\sum_{i=1}^Nf(x_i),\qquad \mathbb{E}[\hat I_N]=I,\qquad \mathrm{Var}[\hat I_N]=\frac{\sigma_f^2}{N},$$
+        <p>so the typical error is $\sigma_f/\sqrt N$, independent of the dimension of the integral.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: amplitude estimation</p>
+        <p>Let a unitary $\mathcal{A}$ prepare $\mathcal{A}\ket{0}=\sqrt{1-a}\,\ket{\psi_0}+\sqrt a\,\ket{\psi_1}$, where $\ket{\psi_1}$ is the "good" part, and write $a=\sin^2\theta$ with $\theta\in[0,\tfrac\pi2]$. The amplification operator</p>
+        $$Q=\mathcal{A}\,S_0\,\mathcal{A}^{\dagger}\,S_{\chi}$$
+        <p>(with $S_0$ flipping the sign of $\ket{0}$ and $S_\chi$ the sign of the good states) rotates by $2\theta$ in the plane spanned by $\ket{\psi_0},\ket{\psi_1}$:</p>
+        $$Q^k\mathcal{A}\ket{0}=\cos\big((2k+1)\theta\big)\ket{\psi_0}+\sin\big((2k+1)\theta\big)\ket{\psi_1},\qquad P_{\text{good}}(k)=\sin^2\big((2k+1)\theta\big).$$
+        <p>Up to a global sign, $Q$ has eigenvalues $e^{\pm2i\theta}$. Running phase estimation with $m$ qubits ($M=2^m$) and returning $\tilde a=\sin^2(\pi y/M)$ for outcome $y$ gives, with probability at least $8/\pi^2\approx0.81$,</p>
+        $$|\tilde a-a|\le\frac{2\pi\sqrt{a(1-a)}}{M}+\frac{\pi^2}{M^2}.$$
+        <p><strong>Link to integrals.</strong> If $\mathcal{A}\ket{0}=\tfrac{1}{\sqrt{2^n}}\sum_x\ket{x}\big(\sqrt{1-f(x)}\ket{0}+\sqrt{f(x)}\ket{1}\big)$ with $f:\,[0,1]\to[0,1]$ sampled on $2^n$ grid points, then $a=\tfrac{1}{2^n}\sum_xf(x)\approx\int_0^1f(x)\,dx$.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: quantum linear-system solving (HHL)</p>
+        <p>Given a Hermitian matrix $A$ and a state $\ket{b}$, produce $\ket{x}=A^{-1}\ket{b}/\|A^{-1}\ket{b}\|$. Writing $\ket{b}=\sum_j\beta_j\ket{u_j}$:</p>
+        $$\ket{x}\propto\sum_j\frac{\beta_j}{\lambda_j}\ket{u_j}.$$
+        <p>The algorithm (1) runs phase estimation of $e^{iAt}$ to write $\lambda_j$ into a register, (2) rotates an ancilla $\ket{0}\to\sqrt{1-C^2/\lambda_j^2}\ket{0}+(C/\lambda_j)\ket{1}$, (3) undoes the phase estimation and (4) post-selects the ancilla on $\ket{1}$, which succeeds with probability</p>
+        $$p=C^2\sum_j\frac{|\beta_j|^2}{\lambda_j^2}=C^2\|A^{-1}b\|^2\ \ge\ \frac{1}{\kappa^2}\quad\text{when }C=\lambda_{\min}.$$
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: probability tools for measurement statistics</p>
+        <ul>
+          <li><strong>Born rule.</strong> $P(x)=|\braket{x}{\psi}|^2$. For a Pauli observable $P$ with outcomes $\pm1$, the variance of one shot is $1-\langle P\rangle^2$.</li>
+          <li><strong>Central limit estimate.</strong> The mean of $N$ shots has standard error $\sqrt{(1-\langle P\rangle^2)/N}$.</li>
+          <li><strong>Hoeffding bound.</strong> For independent samples in $[-1,1]$, $\ P\big(|\bar X-\mu|\ge\varepsilon\big)\le2e^{-N\varepsilon^2/2}$, valid for every $N$ and every distribution, which makes it conservative.</li>
+        </ul>
+      </div>
+
+      <div class="callout warn">
+        <p class="callout-title">Warning: "quantum speedup" means query complexity, with fine print</p>
+        <p>The quadratic gain of amplitude estimation counts uses of the state-preparation unitary $\mathcal{A}$. It assumes $\mathcal{A}$ (which must load the function or distribution) is cheap, needs long coherent circuits (of depth growing like $1/\varepsilon$), and in practice requires error-corrected hardware. HHL has similar fine print: efficient state preparation, a sparse and well-conditioned $A$, and a need for only global properties of $\ket{x}$. Treat the labs below as a way to measure these costs, not as a claim of practical advantage.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================  2  -->
+    <section id="s2" aria-labelledby="s2-h">
+      <h2 id="s2-h"><span class="sec-num">2</span>Concept deep-dive</h2>
+
+      <h3>2.1 How the four tools fit together</h3>
+      <figure class="diagram">
+<pre>
+ ┌─────────────────┐   ┌──────────────────┐   ┌─────────────────────┐   ┌──────────────┐
+ │  CLASSICAL TASK │   │  ENCODING        │   │  QUANTUM SUBROUTINE │   │  READ-OUT    │
+ │                 │   │                  │   │                     │   │              │
+ │  integral  I    │ ─▶│  amplitude a     │ ─▶│  amplitude          │ ─▶│  sampling    │
+ │  dψ/dt = -iHψ   │ ─▶│  Hamiltonian H   │ ─▶│  Hamiltonian sim.   │ ─▶│  + statistics│
+ │  A x = b        │ ─▶│  matrix A, |b⟩   │ ─▶│  QPE / HHL          │ ─▶│  (shots, CI) │
+ └─────────────────┘   └──────────────────┘   └─────────────────────┘   └──────────────┘
+      numerical analysis        linear algebra          phase estimation        probability
+</pre>
+        <figcaption>Each quantum routine ends in a measurement, so probability theory sets the final accuracy whatever the algorithm above it.</figcaption>
+      </figure>
+
+      <h3>2.2 Cost at a glance</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Classical baseline</th><th>Quantum subroutine</th><th>Fine print</th></tr></thead>
+          <tbody>
+            <tr><td>Mean of a bounded function to error $\varepsilon$</td><td>Monte Carlo: $N\sim\sigma^2/\varepsilon^2$ samples</td><td>Amplitude estimation: $\sim1/\varepsilon$ applications of $\mathcal{A}$</td><td>Coherent access to $\mathcal{A}$; circuit depth $\sim1/\varepsilon$</td></tr>
+            <tr><td>Time evolution $e^{-iHt}$ of $n$ qubits</td><td>Statevector: memory and time $\sim2^n$</td><td>Product formulas: gate count polynomial in $n$, $t$ and $1/\varepsilon$</td><td>Needs a Hamiltonian made of few-body terms; output is a quantum state</td></tr>
+            <tr><td>Sparse linear system $Ax=b$, size $N$</td><td>Conjugate gradient: about $N\,s\sqrt\kappa\log(1/\varepsilon)$ for $s$ nonzeros per row</td><td>HHL-type: polylogarithmic in $N$, polynomial in $\kappa$ and $1/\varepsilon$</td><td>State preparation, sparse access, and only global properties of $\ket{x}$ can be read out efficiently</td></tr>
+            <tr><td>Expectation value of an observable</td><td>Exact: contract the state</td><td>Sampling: $\sim1/\varepsilon^2$ shots</td><td>Shot noise is unavoidable on any quantum device</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For low-rank matrices, "quantum-inspired" classical algorithms (Tang and others) reproduce some of the claimed linear-algebra speedups, so a quantum advantage must be argued against the best classical method for the same input model, not against a naive one.</p>
+
+      <h3>2.3 Integrators for the Schrödinger equation</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Global order</th><th>Preserves $\|\psi\|$?</th><th>Cost per step</th></tr></thead>
+          <tbody>
+            <tr><td>Explicit Euler</td><td>1</td><td>No: the norm grows every step</td><td>1 matrix-vector product</td></tr>
+            <tr><td>Runge&ndash;Kutta 4</td><td>4</td><td>No, but the drift is tiny for small steps</td><td>4 matrix-vector products</td></tr>
+            <tr><td>Cayley / Crank&ndash;Nicolson</td><td>2</td><td>Yes, exactly</td><td>One linear solve</td></tr>
+            <tr><td>Eigendecomposition</td><td>Exact</td><td>Yes</td><td>$O(N^3)$ once</td></tr>
+            <tr><td>Trotter&ndash;Suzuki product formula</td><td>1 or 2 (or higher)</td><td>Yes, by construction</td><td>One gate sequence per step</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For quantum dynamics, losing unitarity is a physical error, not just a numerical one: probabilities stop adding to one. That is why Euler, which is adequate for many classical ODEs, is a poor choice here, and why a quantum circuit is itself a unitary integrator.</p>
+
+      <h3>2.4 Where product-formula error comes from</h3>
+      <p>If $H=A+B$ and $A,B$ do not commute, then $e^{-i(A+B)t}\neq e^{-iAt}e^{-iBt}$. Splitting the time into $r$ steps gives the Lie&ndash;Trotter formula and its symmetric (second-order Suzuki) refinement:</p>
+      $$\Big(e^{-iAt/r}e^{-iBt/r}\Big)^r,\qquad\Big(e^{-iAt/2r}e^{-iBt/r}e^{-iAt/2r}\Big)^r.$$
+      <p>The first-order error satisfies $\big\|U_{\text{exact}}-U_{\text{Lie}}\big\|\le\dfrac{t^2}{2r}\|[A,B]\|$, so the number of steps for accuracy $\varepsilon$ is $r\ge t^2\|[A,B]\|/(2\varepsilon)$. The second-order error scales as $t^3/r^2$ (with nested-commutator constants), so doubling $r$ cuts it by about four. The error vanishes entirely when the terms commute, which is why grouping commuting terms matters.</p>
+
+      <h3>2.5 Why the error of amplitude estimation is stated with a probability</h3>
+      <p>The outcome distribution of canonical phase estimation has slowly decaying tails: the probability of landing $k$ bins from the true value falls only like $1/k^2$. A rare large miss then dominates the mean-square error, so the root-mean-square error does <em>not</em> follow the clean $1/M$ law. The reliable statement is the one above: with probability at least $8/\pi^2$, the error is $O(1/M)$. Lab 4.1 therefore compares methods at a fixed confidence level (81%), which matches the guarantee.</p>
+
+      <h3>2.6 Amplitude estimation without a phase-estimation register</h3>
+      <p>Because $P_{\text{good}}(k)=\sin^2((2k+1)\theta)$ is a known function of $\theta$, you can run circuits with a handful of depths $k$, collect the hit counts, and fit $\theta$ by maximum likelihood. This uses far shallower circuits than full phase estimation and still beats $1/\sqrt N$ scaling in the number of $\mathcal{A}$ calls. It is the subject of the Section 5 challenge.</p>
+
+      <h3>2.7 Probability budget for a measurement</h3>
+      <p>For $N$ shots of a $\pm1$ observable the standard error is at most $1/\sqrt N$, so $\varepsilon=0.01$ needs at most about $10^4$ shots at one standard deviation, and about $3.8\times10^4$ for 95% confidence in the worst case. Hoeffding's bound asks for $2\ln(2/\delta)/\varepsilon^2\approx7.4\times10^4$ because it assumes nothing about the variance. When an energy is a weighted sum $\sum_ic_iP_i$ measured term by term, the variance of the total is $\sum_ic_i^2\sigma_i^2/N_i$. For a fixed shot total, allocating $N_i\propto|c_i|\sigma_i$ minimises it, and the minimum is $\big(\sum_i|c_i|\sigma_i\big)^2/N$.</p>
+    </section>
+
+    <!-- =====================================================  3  -->
+    <section id="s3" aria-labelledby="s3-h">
+      <h2 id="s3-h"><span class="sec-num">3</span>Immediate solved problems (analytical)</h2>
+      <p>Attempt each problem on paper first, then open the solution.</p>
+
+      <article class="problem" aria-labelledby="p1-h">
+        <h3 id="p1-h">Problem 1: Trapezoid rule versus sampling for $\int_0^1e^{-x^2}dx$</h3>
+        <p>Let $f(x)=e^{-x^2}$, so $I\approx0.746824$ and the standard deviation of $f(U)$ for $U$ uniform on $[0,1]$ is $\sigma_f\approx0.2010$. (a) Estimate the error of the composite trapezoid rule with $n=10$ panels. (b) How many panels give an error below $10^{-6}$? (c) Monte Carlo needs how many samples to be within $\varepsilon=10^{-3}$ with 81% confidence, and what register size $M$ does the amplitude-estimation bound require?</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1 (a): Euler&ndash;Maclaurin.</strong> For the composite trapezoid rule with step $h$, the leading error term is
+            $$T_h-I\approx\frac{h^2}{12}\big(f'(1)-f'(0)\big).$$
+            Here $f'(x)=-2xe^{-x^2}$, so $f'(1)-f'(0)=-2e^{-1}\approx-0.7358$ and
+            $$T_h-I\approx-\frac{h^2}{6e}\approx-0.0613\,h^2.$$
+            For $n=10$, $h=0.1$ and the error is about $-6.13\times10^{-4}$. The computed value in Lab 4.1 is $6.133\times10^{-4}$ in magnitude.</p>
+            <p><strong>Step 2 (b).</strong> Require $0.0613\,h^2\le10^{-6}$, so $h\le\sqrt{1.631\times10^{-5}}\approx4.04\times10^{-3}$ and $n=1/h\ge247.6$. Use $n=248$ panels.</p>
+            <p><strong>Step 3 (c): Monte Carlo.</strong> At 81% two-sided confidence the normal quantile is $z\approx1.311$, so
+            $$N=\left(\frac{z\sigma_f}{\varepsilon}\right)^2=\left(\frac{1.311\times0.2010}{10^{-3}}\right)^2\approx6.9\times10^4.$$</p>
+            <p><strong>Step 4 (c): amplitude estimation.</strong> Here $a=I$, so $a(1-a)=0.1891$ and $\sqrt{a(1-a)}=0.4348$. The bound requires
+            $$M\ge\frac{2\pi\sqrt{a(1-a)}}{\varepsilon}=\frac{2\pi\times0.4348}{10^{-3}}\approx2.7\times10^3,$$
+            so $m=12$ evaluation qubits ($M=4096$). Lab 4.1 finds the empirical constant is nearer 1.0 than $2\pi\times0.43\approx2.7$, giving $M\approx10^3$.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why does the trapezoid error depend on the end-point slopes?</em> In the interior, the errors of neighbouring panels cancel to leading order, and only the boundary derivatives survive in the Euler&ndash;Maclaurin series. That is also why the trapezoid rule is extremely accurate for periodic functions, where the boundary terms cancel.</p>
+              <p><em>Why compare at 81%?</em> The amplitude-estimation guarantee holds with probability $8/\pi^2\approx0.81$. Comparing it with a Monte Carlo error at a different confidence would be unfair, so we match the confidence level.</p>
+              <p><em>What the numbers say.</em> At equal confidence, the proven bound needs about 25 times fewer uses of $\mathcal{A}$ than Monte Carlo needs samples, and the empirical constant makes it about 70 times fewer. The gap widens as $\varepsilon$ shrinks, because one cost grows like $1/\varepsilon$ and the other like $1/\varepsilon^2$.</p>
+              <p><em>What the numbers do not say.</em> For a smooth one-dimensional integral, deterministic quadrature wins outright: 5-node Gauss&ndash;Legendre already reaches $6\times10^{-9}$. Monte Carlo and amplitude estimation matter in high dimensions, where grids are impossible.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p2-h">
+        <h3 id="p2-h">Problem 2: Why explicit Euler fails for the Schrödinger equation</h3>
+        <p>Consider one eigencomponent of the state with energy $\lambda=1$, evolved to time $T=10$ with $N$ equal steps $dt=T/N$. (a) Find the factor by which one explicit Euler step changes the norm. (b) How many steps keep the norm error below $10^{-3}$? (c) Show that the Cayley (Crank&ndash;Nicolson) step is exactly norm-preserving and find its phase error.</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1 (a).</strong> The equation $\dot c=-i\lambda c$ with an Euler step gives $c\to(1-i\lambda\,dt)\,c$. The modulus of the multiplier is
+            $$|1-i\lambda\,dt|=\sqrt{1+\lambda^2dt^2}>1.$$
+            The norm grows at every step.</p>
+            <p><strong>Step 2: accumulate.</strong> After $N$ steps, $\|c\|^2=(1+\lambda^2T^2/N^2)^N\approx1+\lambda^2T^2/N$, so $\|c\|\approx1+\lambda^2T^2/(2N)$.</p>
+            <p><strong>Step 3 (b).</strong> Require $\lambda^2T^2/(2N)\le10^{-3}$: $N\ge100/(2\times10^{-3})=5\times10^4$ steps.</p>
+            <p><strong>Step 4 (c): Cayley step.</strong> The Cayley step multiplies by
+            $$g=\frac{1-i\lambda\,dt/2}{1+i\lambda\,dt/2}.$$
+            Numerator and denominator are complex conjugates, so $|g|=1$ for every $dt$. With $x=\lambda\,dt/2$ its phase is $-2\arctan x=-2x+\tfrac23x^3-\dots=-\lambda\,dt+\tfrac{\lambda^3dt^3}{12}-\dots$, while the exact phase is $-\lambda\,dt$. The phase error per step is $\lambda^3dt^3/12$, and after $N=T/dt$ steps it totals $\lambda^3T\,dt^2/12$: second order.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why is the growth systematic?</em> The Euler multiplier $1-i\lambda\,dt$ always sits outside the unit circle, because it is a tangent step on a circle. Errors never average out; they add.</p>
+              <p><em>Check against Lab 4.2.</em> The driven qubit there has largest energy $\lambda\approx0.61$ and $T=10$. The formula gives a drift of $\lambda^2T^2/(2N)=0.3725\times100/6400\approx5.8\times10^{-3}$ at $N=3200$, matching the measured $5.84\times10^{-3}$.</p>
+              <p><em>Why is Cayley exact in norm but only second order in phase?</em> Mapping $-i\lambda\,dt$ through $(1-x)/(1+x)$ with imaginary argument always lands on the unit circle (a Möbius transformation sends the imaginary axis to it), but it only approximates the exponential's angle. Unitarity is a structural property; accuracy depends on step size.</p>
+              <p><em>Connection to circuits.</em> A Trotter step is a product of exact unitaries, so it inherits unitarity just like Cayley, and its error is purely a phase/splitting error.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p3-h">
+        <h3 id="p3-h">Problem 3: A 2&times;2 linear system by the HHL recipe</h3>
+        <p>Let $A=\begin{pmatrix}1.5&0.5\\0.5&1.5\end{pmatrix}$ and $\ket{b}=\ket{0}=(1,0)^T$. (a) Find the eigen-decomposition of $A$ and $\kappa$. (b) Compute $\ket{x}\propto A^{-1}\ket{b}$ using the eigenbasis. (c) Find the HHL success probability for $C=\lambda_{\min}$. (d) Compute $\langle x|Z|x\rangle$.</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1 (a).</strong> $A$ commutes with $X$, and $A=1.5\,I+0.5\,X$. Its eigenvectors are $\ket{\pm}=(\ket{0}\pm\ket{1})/\sqrt2$ with eigenvalues $\lambda_+=2$ and $\lambda_-=1$. So $\kappa=2$.</p>
+            <p><strong>Step 2 (b).</strong> Expand $\ket{b}=\ket{0}=\tfrac{1}{\sqrt2}(\ket{+}+\ket{-})$, so $\beta_\pm=1/\sqrt2$. Dividing by the eigenvalues:
+            $$A^{-1}\ket{b}=\frac{1}{\sqrt2}\left(\tfrac12\ket{+}+\ket{-}\right),\qquad\|A^{-1}b\|^2=\tfrac12\left(\tfrac14+1\right)=\tfrac58.$$
+            Normalising: $\ket{x}=\tfrac{1}{\sqrt5}\ket{+}+\tfrac{2}{\sqrt5}\ket{-}=\tfrac{1}{\sqrt{10}}(3,\,-1)^T$.</p>
+            <p><strong>Step 3 (c).</strong> With $C=\lambda_{\min}=1$:
+            $$p=C^2\sum_j\frac{|\beta_j|^2}{\lambda_j^2}=\tfrac12\cdot\tfrac14+\tfrac12\cdot1=\tfrac58=0.625.$$
+            This exceeds the worst-case bound $1/\kappa^2=0.25$.</p>
+            <p><strong>Step 4 (d).</strong> $\langle Z\rangle=\tfrac{1}{10}(9-1)=0.8$.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why work in the eigenbasis?</em> Inversion is trivial for a diagonal matrix: divide each component by its eigenvalue. Phase estimation is the device that makes the eigenvalues available inside the quantum register so this division can be done by a controlled rotation.</p>
+              <p><em>Why does $p$ equal $\|A^{-1}b\|^2$ here?</em> With $C=1$ the ancilla amplitude is $\beta_j/\lambda_j$, and $p$ is just the squared length of the unnormalised solution. In general $p=C^2\|A^{-1}b\|^2$. A larger $C$ would help, but the rotation needs $C\le\lambda_{\min}$ so that $C/\lambda_j\le1$.</p>
+              <p><em>Why the $1/\kappa^2$ bound?</em> In the worst case $\ket{b}$ lies entirely along the eigenvector with the largest eigenvalue, giving $p=C^2/\lambda_{\max}^2=1/\kappa^2$. Random $\ket{b}$ overlaps the small-eigenvalue components and does much better, as Lab 4.3 shows.</p>
+              <p><em>Why only $\langle Z\rangle$?</em> The output is a quantum state. Reading out all amplitudes would need many repeated runs, erasing the advantage. HHL is useful only when a few expectation values such as $\langle x|Z|x\rangle$ are the goal.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =====================================================  4  -->
+    <section id="s4" aria-labelledby="s4-h">
+      <h2 id="s4-h"><span class="sec-num">4</span>Programming lab</h2>
+      <p>Each script is self-contained. Lab 4.4b is the only one that needs Qiskit. The numbers quoted in the breakdowns come from actually running the other scripts with <code>numpy</code> and <code>matplotlib</code>.</p>
+
+      <!-- ---------- 4.1 ---------- -->
+      <h3>4.1 Numerical integration, Monte Carlo and ideal amplitude estimation</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_1_integration.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.1: numerical integration, Monte Carlo, and ideal amplitude estimation
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+
+def f(x):
+    return np.exp(-x ** 2)                      # values in [0, 1] on [0, 1]
+
+I_EXACT = math.sqrt(math.pi) / 2 * math.erf(1.0)    # integral of exp(-x^2) over [0, 1]
+print("exact integral:", I_EXACT)
+
+# 1) Deterministic quadrature: trapezoid, Simpson, Gauss-Legendre
+def trapezoid(n):
+    x = np.linspace(0.0, 1.0, n + 1)
+    return (1.0 / n) * (f(x).sum() - 0.5 * (f(x[0]) + f(x[-1])))
+
+def simpson(n):                                  # n must be even
+    x = np.linspace(0.0, 1.0, n + 1)
+    h = 1.0 / n
+    return h / 3 * (f(x[0]) + f(x[-1]) + 4 * f(x[1:-1:2]).sum() + 2 * f(x[2:-1:2]).sum())
+
+def gauss_legendre(n):
+    nodes, weights = np.polynomial.legendre.leggauss(n)
+    return 0.5 * np.sum(weights * f(0.5 * (nodes + 1.0)))   # map [-1, 1] to [0, 1]
+
+panels = np.array([2, 4, 8, 16, 32, 64, 128])
+err_trap = np.array([abs(trapezoid(n) - I_EXACT) for n in panels])
+err_simp = np.array([abs(simpson(n) - I_EXACT) for n in panels])
+err_gauss = np.array([abs(gauss_legendre(n) - I_EXACT) for n in (2, 3, 4, 5, 6)])
+
+slope_trap = np.polyfit(np.log(panels), np.log(err_trap), 1)[0]
+slope_simp = np.polyfit(np.log(panels[:5]), np.log(err_simp[:5]), 1)[0]
+print(f"trapezoid slope {slope_trap:.2f} (theory -2), Simpson slope {slope_simp:.2f} (theory -4)")
+print("trapezoid error, n = 10:", abs(trapezoid(10) - I_EXACT))
+print("Gauss-Legendre errors, 2..6 nodes:", err_gauss)
+
+# 2) Monte Carlo: error should follow sigma / sqrt(N)
+LEVEL = 0.81                                     # confidence level used to compare with QAE
+rng = np.random.default_rng(2026)
+sigma = np.sqrt(np.mean(f(np.linspace(0, 1, 200001)) ** 2) - I_EXACT ** 2)
+sample_sizes = 2 ** np.arange(3, 11)
+mc_rmse, mc_quantile = [], []
+for N in sample_sizes:
+    estimates = f(rng.random((4000, N))).mean(axis=1)       # 4000 independent trials
+    errors = np.abs(estimates - I_EXACT)
+    mc_rmse.append(np.sqrt(np.mean(errors ** 2)))
+    mc_quantile.append(np.quantile(errors, LEVEL))
+mc_rmse, mc_quantile = np.array(mc_rmse), np.array(mc_quantile)
+print(f"sigma_f = {sigma:.4f}; MC RMSE slope "
+      f"{np.polyfit(np.log(sample_sizes), np.log(mc_rmse), 1)[0]:.2f} (theory -0.5)")
+
+# 3) Ideal canonical amplitude estimation (noise-free statistics of phase estimation)
+def qae_quantile_error(a, m, level=LEVEL):
+    """Smallest error that the QAE estimate stays within with probability &gt;= level."""
+    M = 2 ** m
+    theta = math.asin(math.sqrt(a))              # a = sin^2(theta)
+    y = np.arange(M)
+    k = np.arange(M)
+    kernel = np.exp(-2j * np.pi * np.outer(y, k) / M)
+    def qpe_probs(phase):                        # outcome distribution for one eigenphase
+        return np.abs((kernel * np.exp(2j * np.pi * k * phase)).mean(axis=1)) ** 2
+    probs = 0.5 * qpe_probs(theta / np.pi) + 0.5 * qpe_probs(1 - theta / np.pi)   # Q has eigenvalues exp(+-2i theta)
+    errors = np.abs(np.sin(np.pi * y / M) ** 2 - a)
+    order = np.argsort(errors)
+    cumulative = np.cumsum(probs[order])
+    return errors[order][np.searchsorted(cumulative, level)]
+
+a_values = np.linspace(0.70, 0.80, 21)            # average over nearby a to smooth grid effects
+qae_m = np.arange(3, 11)
+qae_err = np.array([np.mean([qae_quantile_error(a, m) for a in a_values]) for m in qae_m])
+M_values = 2.0 ** qae_m
+print(f"QAE slope vs M: {np.polyfit(np.log(M_values), np.log(qae_err), 1)[0]:.2f} (theory -1)")
+print("QAE error x M (should be a constant below 2*pi*sqrt(a(1-a)) = "
+      f"{2 * np.pi * math.sqrt(I_EXACT * (1 - I_EXACT)):.2f}):", np.round(qae_err * M_values, 2))
+
+# 4) Cost to reach a target error at confidence level 0.81
+target = 1e-3
+z = 1.3112                                       # two-sided normal quantile for 0.81
+mc_samples = (z * sigma / target) ** 2
+qae_const = np.mean((qae_err * M_values)[2:])
+print(f"Monte Carlo samples for error {target}: {mc_samples:,.0f}")
+print(f"QAE register size, empirical constant {qae_const:.2f}: {qae_const / target:,.0f}")
+print(f"QAE register size, proven bound: "
+      f"{2 * np.pi * math.sqrt(I_EXACT * (1 - I_EXACT)) / target:,.0f}")
+
+# 5) Visualisation
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+axes[0].loglog(panels, err_trap, "o-", label="trapezoid")
+axes[0].loglog(panels[:5], err_simp[:5], "s-", label="Simpson")
+axes[0].set_xlabel("panels n")
+axes[0].set_ylabel("absolute error")
+axes[0].legend()
+axes[1].loglog(sample_sizes, mc_quantile, "o-", label="Monte Carlo, N samples")
+axes[1].loglog(M_values, qae_err, "s-", label="ideal QAE, M = 2^m")
+axes[1].set_xlabel("cost (samples N, or register size M)")
+axes[1].set_ylabel(f"error at {int(LEVEL * 100)}% confidence")
+axes[1].legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>f(x) and I_EXACT</dt><dd>The integrand $e^{-x^2}$ takes values in $[0.37,1]\subset[0,1]$, as amplitude encoding requires. The reference value uses the closed form $\tfrac{\sqrt\pi}{2}\,\mathrm{erf}(1)$.</dd></div>
+          <div class="row"><dt>trapezoid(n)</dt><dd>Evaluates $f$ at $n+1$ equally spaced points and applies the end-point correction: all interior points have weight $h$, the two ends weight $h/2$.</dd></div>
+          <div class="row"><dt>simpson(n)</dt><dd>Fits parabolas through triples of points. Odd-indexed interior points get weight $4h/3$ and even-indexed ones $2h/3$, hence $n$ must be even.</dd></div>
+          <div class="row"><dt>gauss_legendre(n)</dt><dd><code>leggauss</code> returns nodes and weights on $[-1,1]$. The factor $0.5$ and the shift $0.5(\text{nodes}+1)$ map the rule to $[0,1]$.</dd></div>
+          <div class="row"><dt>np.polyfit(np.log(...), np.log(...), 1)</dt><dd>A straight-line fit on a log&ndash;log plot. Its slope is the empirical convergence order. You should see about $-2$ for the trapezoid rule and about $-3.9$ for Simpson (the smallest panel counts are not yet in the asymptotic regime, so the fit falls slightly short of $-4$).</dd></div>
+          <div class="row"><dt>rng.random((4000, N)).mean(axis=1)</dt><dd>Draws 4000 independent Monte Carlo experiments of $N$ samples each. Averaging over those trials gives a stable estimate of the error distribution.</dd></div>
+          <div class="row"><dt>np.quantile(errors, LEVEL)</dt><dd>The 81% quantile of the absolute error: the size within which 81% of runs fall. It is the matching quantity for the $8/\pi^2$ guarantee of amplitude estimation.</dd></div>
+          <div class="row"><dt>qae_quantile_error(a, m)</dt><dd>Computes the exact outcome distribution of phase estimation without simulating a circuit. <code>kernel</code> is the Fourier matrix, <code>qpe_probs(phase)</code> gives $|\tfrac1M\sum_ke^{2\pi ik(\varphi-y/M)}|^2$ for each outcome $y$, and the two eigenphases $\pm\theta/\pi$ (mod 1) of $Q$ are weighted equally.</dd></div>
+          <div class="row"><dt>np.sin(np.pi * y / M) ** 2</dt><dd>The estimate $\tilde a$ attached to outcome $y$, exactly as in the definition of amplitude estimation.</dd></div>
+          <div class="row"><dt>np.argsort, np.cumsum, np.searchsorted</dt><dd>Sort outcomes by error, accumulate their probabilities, and find the first error whose cumulative probability reaches 0.81.</dd></div>
+          <div class="row"><dt>a_values = np.linspace(0.70, 0.80, 21)</dt><dd>Phase-estimation errors fluctuate with how close $\theta/\pi$ lies to a grid point $y/M$. Averaging over nearby $a$ smooths this out, giving a slope near $-1.06$ and an error-times-$M$ constant near 1.0.</dd></div>
+          <div class="row"><dt>mc_samples and qae_const / target</dt><dd>The cost comparison from Problem 1: about $6.9\times10^4$ Monte Carlo samples against about $10^3$ for amplitude estimation (and $2.7\times10^3$ from the proven bound).</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.2 ---------- -->
+      <h3>4.2 Differential equations: Schrödinger and Lindblad evolution</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_2_ode.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.2: solving the Schrodinger and Lindblad equations numerically
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+
+X = np.array([[0, 1], [1, 0]], dtype=complex)
+Z = np.array([[1, 0], [0, -1]], dtype=complex)
+I2 = np.eye(2, dtype=complex)
+
+# 1) A driven two-level system: H = (delta/2) Z + (omega/2) X
+delta, omega, T = 0.7, 1.0, 10.0
+H = 0.5 * delta * Z + 0.5 * omega * X
+psi0 = np.array([1.0, 0.0], dtype=complex)
+
+def exact_state(t):
+    evals, evecs = np.linalg.eigh(H)
+    return evecs @ (np.exp(-1j * evals * t) * (evecs.conj().T @ psi0))
+
+def euler_step(psi, dt):                          # explicit Euler: psi + dt * (-iH psi)
+    return psi - 1j * dt * (H @ psi)
+
+def rk4_step(psi, dt):
+    def rhs(v):
+        return -1j * (H @ v)
+    k1 = rhs(psi)
+    k2 = rhs(psi + 0.5 * dt * k1)
+    k3 = rhs(psi + 0.5 * dt * k2)
+    k4 = rhs(psi + dt * k3)
+    return psi + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+
+def cayley_step_factory(dt):                      # Crank-Nicolson: (I + iH dt/2)^-1 (I - iH dt/2)
+    return np.linalg.solve(I2 + 0.5j * dt * H, I2 - 0.5j * dt * H)
+
+def propagate(method, steps):
+    dt = T / steps
+    psi = psi0.copy()
+    if method == "cayley":
+        U = cayley_step_factory(dt)
+        for _ in range(steps):
+            psi = U @ psi
+        return psi
+    stepper = euler_step if method == "euler" else rk4_step
+    for _ in range(steps):
+        psi = stepper(psi, dt)
+    return psi
+
+step_counts = np.array([100, 200, 400, 800, 1600, 3200])
+exact = exact_state(T)
+results = {}
+for method in ("euler", "rk4", "cayley"):
+    errors = [np.linalg.norm(propagate(method, n) - exact) for n in step_counts]
+    drift = [abs(np.linalg.norm(propagate(method, n)) - 1.0) for n in step_counts]
+    slope = np.polyfit(np.log(T / step_counts), np.log(errors), 1)[0]
+    results[method] = (errors, drift)
+    print(f"{method:7s} error slope vs dt: {slope:5.2f}   norm drift at {step_counts[-1]} steps: {drift[-1]:.2e}")
+
+# 2) Lindblad amplitude damping of a qubit starting in |1&gt;, solved with RK4
+gamma = 1.0                                       # gamma = 1 / T1, time measured in units of T1
+sigma_minus = np.array([[0, 1], [0, 0]], dtype=complex)    # |0&gt;&lt;1|
+def lindblad_rhs(rho):
+    L = sigma_minus
+    LdL = L.conj().T @ L
+    return gamma * (L @ rho @ L.conj().T - 0.5 * (LdL @ rho + rho @ LdL))
+
+rho = np.array([[0, 0], [0, 1]], dtype=complex)  # excited state |1&gt;&lt;1|
+dt, t_end = 0.01, 3.0
+times = np.arange(0.0, t_end + dt / 2, dt)
+excited = [rho[1, 1].real]
+for _ in times[1:]:
+    k1 = lindblad_rhs(rho)
+    k2 = lindblad_rhs(rho + 0.5 * dt * k1)
+    k3 = lindblad_rhs(rho + 0.5 * dt * k2)
+    k4 = lindblad_rhs(rho + dt * k3)
+    rho = rho + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    excited.append(rho[1, 1].real)
+excited = np.array(excited)
+print("max |rho_11(t) - exp(-t/T1)| =", np.max(np.abs(excited - np.exp(-gamma * times))))
+print("population left at t = T1:", excited[np.searchsorted(times, 1.0)], "(exact exp(-1) = 0.3679)")
+print("trace after evolution:", rho.trace().real)
+
+# 3) Visualisation
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+for method, (errors, _) in results.items():
+    axes[0].loglog(T / step_counts, errors, "o-", label=method)
+axes[0].set_xlabel("time step dt")
+axes[0].set_ylabel("state error at t = T")
+axes[0].legend()
+axes[1].plot(times, excited, label="RK4 on Lindblad equation")
+axes[1].plot(times, np.exp(-gamma * times), "--", label="exp(-t/T1)")
+axes[1].set_xlabel("t / T1")
+axes[1].set_ylabel("excited-state population")
+axes[1].legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>H = 0.5 * delta * Z + 0.5 * omega * X</dt><dd>A detuned, driven two-level system (a Rabi problem). Its eigenvalues are $\pm\tfrac12\sqrt{\delta^2+\Omega^2}\approx\pm0.61$.</dd></div>
+          <div class="row"><dt>exact_state(t)</dt><dd>Applies the spectral formula $e^{-iHt}=\sum_je^{-i\lambda_jt}\ket{u_j}\!\bra{u_j}$ to the initial state. It is the reference for all error measurements.</dd></div>
+          <div class="row"><dt>euler_step</dt><dd>$\psi\to\psi-i\,dt\,H\psi$. First order and not norm-preserving (Problem 2).</dd></div>
+          <div class="row"><dt>rk4_step</dt><dd>The classical fourth-order Runge&ndash;Kutta scheme with slopes <code>k1</code> to <code>k4</code> from the right-hand side $-iH\psi$. Four matrix-vector products per step buys fourth-order accuracy.</dd></div>
+          <div class="row"><dt>cayley_step_factory(dt)</dt><dd>Solves for the matrix $(I+\tfrac i2H\,dt)^{-1}(I-\tfrac i2H\,dt)$ once. It is exactly unitary because $H$ is Hermitian, and it is built once and reused for every step.</dd></div>
+          <div class="row"><dt>np.polyfit(np.log(T / step_counts), ...)</dt><dd>Fits error against step size $dt$. Expected slopes: 1 (Euler), 4 (RK4), 2 (Cayley), which the script prints as 1.02, 4.00 and 2.00.</dd></div>
+          <div class="row"><dt>drift = |norm - 1|</dt><dd>Euler's drift is about $6\times10^{-3}$ at 3200 steps. RK4 and Cayley are at rounding level, though RK4 is only small, not exactly zero, by construction.</dd></div>
+          <div class="row"><dt>lindblad_rhs(rho)</dt><dd>Implements $\gamma\big(L\rho L^\dagger-\tfrac12\{L^\dagger L,\rho\}\big)$ with $L=\ket{0}\!\bra{1}$ (so $\rho_{11}$ decays into $\rho_{00}$). The Hamiltonian is zero to isolate the decay.</dd></div>
+          <div class="row"><dt>excited[...] versus np.exp(-gamma * times)</dt><dd>The population must follow $e^{-t/T_1}$. The printed maximum deviation is about $3\times10^{-11}$, and the population at $t=T_1$ is 0.3679, matching Module 02, Problem 2 and Quiz 3.</dd></div>
+          <div class="row"><dt>rho.trace()</dt><dd>A completely positive, trace-preserving map must keep $\Tr\rho=1$. The check confirms that the Lindblad form conserves probability.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.3 ---------- -->
+      <h3>4.3 Linear algebra: an HHL emulator, condition numbers and SVD</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_3_linear_algebra.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.3: linear algebra behind HHL, emulated classically
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(7)
+
+def random_hermitian_with_spectrum(eigenvalues):
+    """Hermitian matrix with the given eigenvalues and random eigenvectors."""
+    n = len(eigenvalues)
+    q, _ = np.linalg.qr(rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n)))
+    return q @ np.diag(eigenvalues) @ q.conj().T
+
+def random_state(n):
+    v = rng.normal(size=n) + 1j * rng.normal(size=n)
+    return v / np.linalg.norm(v)
+
+def fidelity(u, v):
+    return abs(np.vdot(u, v)) ** 2
+
+def hhl_emulation(A, b, C=None, eigenvalue_grid=None):
+    """Return (normalised |x&gt;, success probability) of the HHL post-selection step."""
+    lam, U = np.linalg.eigh(A)                    # A = U diag(lam) U^dagger
+    beta = U.conj().T @ b                          # components of |b&gt; in the eigenbasis
+    lam_used = lam if eigenvalue_grid is None else eigenvalue_grid(lam)
+    C = lam.min() if C is None else C              # rotation constant, must satisfy C &lt;= min|lam|
+    amplitudes = beta * (C / lam_used)             # ancilla |1&gt; branch carries C beta_j / lam_j
+    p_success = np.sum(np.abs(amplitudes) ** 2)
+    x = U @ amplitudes
+    return x / np.linalg.norm(x), p_success
+
+# 1) One instance: compare with a classical linear solve
+n = 8
+A = random_hermitian_with_spectrum(np.linspace(0.1, 1.0, n))      # condition number 10
+b = random_state(n)
+x_classical = np.linalg.solve(A, b)
+x_classical = x_classical / np.linalg.norm(x_classical)
+x_hhl, p = hhl_emulation(A, b)
+kappa = np.linalg.cond(A)
+print(f"kappa = {kappa:.2f}")
+print(f"fidelity(HHL emulation, classical solve) = {fidelity(x_hhl, x_classical):.12f}")
+print(f"success probability = {p:.4f}   lower bound 1/kappa^2 = {1 / kappa ** 2:.4f}")
+
+# 2) Success probability versus condition number
+kappas = np.array([2, 5, 10, 20, 50, 100])
+p_values = []
+for k in kappas:
+    A_k = random_hermitian_with_spectrum(np.linspace(1.0 / k, 1.0, n))
+    _, p_k = hhl_emulation(A_k, b)
+    p_values.append(p_k)
+    assert p_k &gt;= 1.0 / k ** 2                     # guaranteed for C = lambda_min and normalised b
+print("kappa:", kappas)
+print("success probability:", np.round(p_values, 4))
+
+# 3) Finite phase-estimation resolution: eigenvalues rounded to a grid of 2^m points
+def make_grid(m, lam_max):
+    step = lam_max / 2 ** m
+    return lambda lam: step * np.maximum(1, np.round(lam / step))
+
+m_values = np.arange(2, 11)
+infidelity = []
+for m in m_values:
+    x_m, _ = hhl_emulation(A, b, eigenvalue_grid=make_grid(m, 1.0))
+    infidelity.append(1 - fidelity(x_m, x_classical))
+print("clock qubits m:", m_values)
+print("1 - fidelity:", np.array2string(np.array(infidelity), precision=2))
+
+# 4) SVD and the best low-rank approximation (Eckart-Young)
+M = rng.normal(size=(40, 30)) @ np.diag(0.7 ** np.arange(30)) @ rng.normal(size=(30, 30))
+U_svd, s, Vh = np.linalg.svd(M)
+for rank in (1, 3, 6, 10):
+    M_rank = (U_svd[:, :rank] * s[:rank]) @ Vh[:rank, :]
+    print(f"rank {rank:2d}: spectral error {np.linalg.norm(M - M_rank, 2):.6e}   sigma_(k+1) = {s[rank]:.6e}")
+
+# 5) Visualisation
+fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
+axes[0].loglog(kappas, p_values, "o-", label="emulated p")
+axes[0].loglog(kappas, 1.0 / kappas.astype(float) ** 2, "--", label="1 / kappa^2")
+axes[0].set_xlabel("condition number kappa")
+axes[0].set_ylabel("post-selection probability")
+axes[0].legend()
+axes[1].semilogy(m_values, infidelity, "o-")
+axes[1].set_xlabel("clock qubits m")
+axes[1].set_ylabel("1 - fidelity")
+axes[2].semilogy(np.arange(1, len(s) + 1), s, "o-")
+axes[2].set_xlabel("index k")
+axes[2].set_ylabel("singular value")
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>random_hermitian_with_spectrum</dt><dd>Orthogonalises a random complex matrix with QR to get a random unitary $V$, then returns $V\,\mathrm{diag}(\lambda)\,V^\dagger$: Hermitian with exactly the eigenvalues you choose, hence a controlled condition number.</dd></div>
+          <div class="row"><dt>hhl_emulation(A, b, C, eigenvalue_grid)</dt><dd>Reproduces the post-selected result of HHL without circuits. <code>eigh</code> gives $A=U\,\mathrm{diag}(\lambda)\,U^\dagger$, <code>beta</code> holds the components $\beta_j$, and <code>amplitudes = beta * C / lam_used</code> are the ancilla-$\ket{1}$ amplitudes $C\beta_j/\lambda_j$.</dd></div>
+          <div class="row"><dt>p_success = np.sum(np.abs(amplitudes) ** 2)</dt><dd>The probability of finding the ancilla in $\ket{1}$, i.e. of the post-selection succeeding.</dd></div>
+          <div class="row"><dt>x = U @ amplitudes; x / np.linalg.norm(x)</dt><dd>Rotates back to the original basis and normalises, which is the state HHL outputs.</dd></div>
+          <div class="row"><dt>fidelity(x_hhl, x_classical)</dt><dd>Compares with <code>np.linalg.solve</code>. With exact eigenvalues the result is 1 to twelve digits: HHL is exact when its phase estimation is exact.</dd></div>
+          <div class="row"><dt>assert p_k &gt;= 1.0 / k ** 2</dt><dd>Checks the lower bound for every condition number. For random $\ket{b}$ the observed probability is far above $1/\kappa^2$ (about 0.1&ndash;0.2), because only a $\ket{b}$ aligned with the largest-eigenvalue direction reaches the bound.</dd></div>
+          <div class="row"><dt>make_grid(m, lam_max)</dt><dd>Returns a function that rounds each eigenvalue to a multiple of $\lambda_{\max}/2^m$, mimicking an $m$-qubit phase-estimation register. <code>np.maximum(1, ...)</code> prevents any eigenvalue rounding to zero.</dd></div>
+          <div class="row"><dt>infidelity versus m</dt><dd>The error falls from about 0.2 at $m=2$ to about $4\times10^{-6}$ at $m=9$, but not monotonically: it depends on where the eigenvalues fall relative to the grid. More clock qubits cost more gates, so the resolution needed grows with $\kappa$.</dd></div>
+          <div class="row"><dt>np.linalg.svd and the rank loop</dt><dd>The Eckart&ndash;Young theorem says the best rank-$k$ approximation has spectral-norm error exactly $\sigma_{k+1}$. The printed error and $\sigma_{k+1}$ match to all digits, which is the basis of low-rank methods.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.4a ---------- -->
+      <h3>4.4a Product formulas against exact evolution (NumPy)</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_4a_trotter_numpy.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.4a: product formulas for exp(-i H t), checked against exact evolution
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+
+X = np.array([[0, 1], [1, 0]], dtype=complex)
+Z = np.array([[1, 0], [0, -1]], dtype=complex)
+I2 = np.eye(2, dtype=complex)
+
+def kron_all(ops):
+    out = np.array([[1.0 + 0j]])
+    for op in ops:
+        out = np.kron(out, op)
+    return out
+
+def expm_hermitian(H, t):
+    """exp(-i H t) for Hermitian H via its eigendecomposition."""
+    evals, evecs = np.linalg.eigh(H)
+    return (evecs * np.exp(-1j * evals * t)) @ evecs.conj().T
+
+# 1) Transverse-field Ising chain on 4 qubits, split into two groups of commuting terms
+n, J, h = 4, 1.0, 0.8
+A = sum(-J * kron_all([Z if k in (i, i + 1) else I2 for k in range(n)]) for i in range(n - 1))
+B = sum(-h * kron_all([X if k == i else I2 for k in range(n)]) for i in range(n))
+H = A + B
+comm_norm = np.linalg.norm(A @ B - B @ A, 2)
+print("||[A, B]|| =", comm_norm)
+
+t = 1.0
+U_exact = expm_hermitian(H, t)
+
+def lie_trotter(r):
+    step = expm_hermitian(A, t / r) @ expm_hermitian(B, t / r)
+    return np.linalg.matrix_power(step, r)
+
+def suzuki_second_order(r):
+    half_A = expm_hermitian(A, t / (2 * r))
+    step = half_A @ expm_hermitian(B, t / r) @ half_A
+    return np.linalg.matrix_power(step, r)
+
+r_values = np.array([1, 2, 4, 8, 16, 32, 64])
+err1 = np.array([np.linalg.norm(lie_trotter(r) - U_exact, 2) for r in r_values])
+err2 = np.array([np.linalg.norm(suzuki_second_order(r) - U_exact, 2) for r in r_values])
+bound1 = t ** 2 * comm_norm / (2 * r_values)
+
+slope1 = np.polyfit(np.log(r_values[2:]), np.log(err1[2:]), 1)[0]
+slope2 = np.polyfit(np.log(r_values[2:]), np.log(err2[2:]), 1)[0]
+print(f"Lie-Trotter slope vs r: {slope1:.2f} (theory -1)")
+print(f"Suzuki order 2 slope vs r: {slope2:.2f} (theory -2)")
+print("first-order bound holds for every r:", bool(np.all(err1 &lt;= bound1 + 1e-12)))
+print(f"{'r':&gt;4} {'Lie error':&gt;12} {'bound':&gt;12} {'Suzuki-2 error':&gt;16}")
+for r, e1, bd, e2 in zip(r_values, err1, bound1, err2):
+    print(f"{r:4d} {e1:12.3e} {bd:12.3e} {e2:16.3e}")
+
+# 2) Steps needed for a target error (the cost that Hamiltonian simulation must pay)
+target = 1e-3
+r_first = int(np.ceil(t ** 2 * comm_norm / (2 * target)))
+print("first-order steps guaranteed by the bound for error 1e-3:", r_first)
+print("smallest tested Suzuki-2 step count reaching 1e-3:", int(r_values[np.argmax(err2 &lt;= target)]))
+
+# 3) Visualisation
+fig, ax = plt.subplots(figsize=(6.5, 4))
+ax.loglog(r_values, err1, "o-", label="Lie-Trotter (order 1)")
+ax.loglog(r_values, bound1, "--", label="bound t^2 ||[A,B]|| / (2r)")
+ax.loglog(r_values, err2, "s-", label="Suzuki (order 2)")
+ax.set_xlabel("Trotter steps r")
+ax.set_ylabel("spectral-norm error")
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>kron_all(ops)</dt><dd>Builds an $n$-qubit operator as a Kronecker product of one factor per qubit, for example $Z\otimes Z\otimes I\otimes I$.</dd></div>
+          <div class="row"><dt>A and B</dt><dd>Split the transverse-field Ising Hamiltonian $H=-J\sum Z_iZ_{i+1}-h\sum X_i$ into the Ising part $A$ and the field part $B$. Terms inside each group commute, so $e^{-iAt}$ and $e^{-iBt}$ are easy, but $[A,B]\neq0$.</dd></div>
+          <div class="row"><dt>expm_hermitian(H, t)</dt><dd>$\sum_je^{-i\lambda_jt}\ket{u_j}\!\bra{u_j}$, written as <code>(evecs * phases) @ evecs.conj().T</code>.</dd></div>
+          <div class="row"><dt>comm_norm = ||[A, B]||</dt><dd>The commutator norm that controls Trotter error. For this system it is about 7.16.</dd></div>
+          <div class="row"><dt>lie_trotter(r), suzuki_second_order(r)</dt><dd>Build one step, then raise it to the power $r$ with <code>matrix_power</code>. The second-order step has half-steps of $A$ on both sides of a full step of $B$.</dd></div>
+          <div class="row"><dt>np.linalg.norm(..., 2)</dt><dd>With argument 2 for a matrix this is the spectral norm, the worst-case error over all input states.</dd></div>
+          <div class="row"><dt>bound1 and the assertion-style check</dt><dd>Compares the first-order error with $t^2\|[A,B]\|/(2r)$. The printed check confirms the bound holds for all $r$, and the table shows the actual error is about 2.6 times smaller than the bound.</dd></div>
+          <div class="row"><dt>Slopes -1.01 and -2.01</dt><dd>First order falls like $1/r$, second order like $1/r^2$. For error $10^{-3}$ the bound guarantees about 3578 first-order steps, while second order reaches it at $r=32$.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.4b ---------- -->
+      <h3>4.4b The same evolution as a Qiskit circuit</h3>
+      <p>This script is syntax-checked but needs Qiskit installed to run. It evolves $\ket{0000}$ with <code>PauliEvolutionGate</code> and compares with exact evolution of the same Hamiltonian.</p>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_4b_trotter_qiskit.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.4b: Trotterised time evolution as a Qiskit circuit
+# Requires: qiskit (1.x or later), numpy
+# ---------------------------------------------------------------------
+import numpy as np
+from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import PauliEvolutionGate
+from qiskit.quantum_info import SparsePauliOp, Statevector, state_fidelity
+from qiskit.synthesis import LieTrotter, SuzukiTrotter
+
+n, J, h, t = 4, 1.0, 0.8, 1.0
+
+# 1) Transverse-field Ising Hamiltonian as a sum of Pauli strings
+zz_terms = [("ZZII", -J), ("IZZI", -J), ("IIZZ", -J)]
+x_terms = [("XIII", -h), ("IXII", -h), ("IIXI", -h), ("IIIX", -h)]
+hamiltonian = SparsePauliOp.from_list(zz_terms + x_terms)
+
+# 2) Exact evolution of |0000&gt; by diagonalising the 16 x 16 matrix
+evals, evecs = np.linalg.eigh(hamiltonian.to_matrix())
+psi0 = np.zeros(2 ** n, dtype=complex)
+psi0[0] = 1.0
+exact = Statevector((evecs * np.exp(-1j * evals * t)) @ (evecs.conj().T @ psi0))
+
+# 3) Trotter circuits of increasing depth
+BASIS = ["rz", "sx", "x", "cx"]
+
+def evolution_circuit(order, reps):
+    synthesis = LieTrotter(reps=reps) if order == 1 else SuzukiTrotter(order=2, reps=reps)
+    gate = PauliEvolutionGate(hamiltonian, time=t, synthesis=synthesis)   # implements exp(-i t H)
+    qc = QuantumCircuit(n)
+    qc.append(gate, range(n))
+    return qc
+
+print(f"{'formula':&lt;10} {'reps':&gt;5} {'1 - fidelity':&gt;14} {'cx':&gt;5} {'depth':&gt;6}")
+for order, name in ((1, "Lie"), (2, "Suzuki-2")):
+    for reps in (1, 2, 4, 8, 16):
+        qc = evolution_circuit(order, reps)
+        approx = Statevector(qc)                                  # starts from |0000&gt;
+        infidelity = 1 - state_fidelity(approx, exact)
+        compiled = transpile(qc, basis_gates=BASIS, optimization_level=1, seed_transpiler=3)
+        print(f"{name:&lt;10} {reps:5d} {infidelity:14.3e} "
+              f"{compiled.count_ops().get('cx', 0):5d} {compiled.depth():6d}")
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>SparsePauliOp.from_list(...)</dt><dd>Stores $H$ as a sum of Pauli strings with coefficients. A string such as <code>"ZZII"</code> acts with Z on qubits 3 and 2; this chain is symmetric, so the ordering convention does not change the physics.</dd></div>
+          <div class="row"><dt>hamiltonian.to_matrix()</dt><dd>Builds the $16\times16$ matrix for exact diagonalisation. Feasible only because $n=4$; it is the "classical simulation" reference.</dd></div>
+          <div class="row"><dt>LieTrotter(reps=...), SuzukiTrotter(order=2, reps=...)</dt><dd>Synthesis strategies that decide how to turn $e^{-iHt}$ into a product of exponentials of individual Pauli terms. <code>reps</code> is the Trotter step number $r$.</dd></div>
+          <div class="row"><dt>PauliEvolutionGate(hamiltonian, time=t, synthesis=...)</dt><dd>A single gate implementing $e^{-itH}$. It is synthesised into basic gates only when needed.</dd></div>
+          <div class="row"><dt>Statevector(qc)</dt><dd>Simulates the circuit from $\ket{0000}$ exactly, so the only error is Trotter error and not sampling noise.</dd></div>
+          <div class="row"><dt>transpile(..., basis_gates=BASIS)</dt><dd>Decomposes the evolution gate into <code>rz</code>, <code>sx</code>, <code>x</code> and <code>cx</code> so that you can count two-qubit gates. Each $e^{-i\phi ZZ}$ term costs two CNOTs, so gate count grows linearly with <code>reps</code>, and the second-order formula typically uses more gates per step in exchange for much higher accuracy.</dd></div>
+          <div class="row"><dt>1 - state_fidelity(approx, exact)</dt><dd>Infidelity falls like the square of the operator error, so expect slopes of about $-2$ (Lie) and $-4$ (Suzuki) in <code>reps</code> once the error is small.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.5 ---------- -->
+      <h3>4.5 Probability: shot noise, confidence and shot allocation</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_5_probability.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.5: sampling statistics of expectation values
+# Requires: numpy, matplotlib
+# ---------------------------------------------------------------------
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(11)
+
+# 1) Estimating &lt;Z&gt; for |psi&gt; = cos(t/2)|0&gt; + sin(t/2)|1&gt; from N shots
+theta = 1.0                                         # radians
+true_z = math.cos(theta)                            # &lt;Z&gt; = cos(theta)
+p_one = math.sin(theta / 2) ** 2                    # probability of reading 1
+
+def estimate_z(shots, trials):
+    ones = rng.binomial(shots, p_one, size=trials)
+    return 1.0 - 2.0 * ones / shots                 # each shot contributes +1 (read 0) or -1 (read 1)
+
+shot_counts = np.array([100, 400, 1600, 6400, 25600])
+trials = 20000
+z_crit = 1.96
+print(f"true &lt;Z&gt; = {true_z:.4f}")
+print(f"{'N':&gt;6} {'empirical std':&gt;14} {'sqrt((1-&lt;Z&gt;^2)/N)':&gt;19} {'95% CI coverage':&gt;16}")
+empirical_std = []
+for N in shot_counts:
+    est = estimate_z(N, trials)
+    predicted = math.sqrt((1 - true_z ** 2) / N)
+    # Wald-type interval built from each estimate's own variance
+    half_width = z_crit * np.sqrt(np.maximum(1 - est ** 2, 1e-12) / N)
+    coverage = np.mean(np.abs(est - true_z) &lt;= half_width)
+    empirical_std.append(est.std())
+    print(f"{N:6d} {est.std():14.5f} {predicted:19.5f} {coverage:16.3f}")
+empirical_std = np.array(empirical_std)
+print(f"slope of std vs N: {np.polyfit(np.log(shot_counts), np.log(empirical_std), 1)[0]:.2f} (theory -0.5)")
+
+# 2) Shots needed for error eps with confidence 1 - delta: Hoeffding versus normal approximation
+eps, delta = 0.01, 0.05
+n_hoeffding = math.ceil(2 * math.log(2 / delta) / eps ** 2)     # values in [-1, 1]: P(|err| &gt;= eps) &lt;= 2 exp(-N eps^2 / 2)
+n_normal_worst = math.ceil((z_crit / eps) ** 2)                 # worst case variance 1 (&lt;Z&gt; = 0)
+print(f"shots for eps={eps}, delta={delta}: Hoeffding {n_hoeffding:,}, normal worst case {n_normal_worst:,}")
+
+# 3) Measuring H = sum_i c_i P_i: uniform versus optimal shot allocation
+c = np.array([1.0, 0.5, 0.25])                      # Pauli term coefficients
+mu = np.array([0.3, 0.8, 0.0])                      # expectation values of the Pauli terms
+var = 1 - mu ** 2                                   # variance of a single +-1 outcome
+total_shots = 10000
+
+def estimator_variance(alloc):
+    return np.sum(c ** 2 * var / alloc)
+
+uniform = np.full(3, total_shots / 3)
+optimal = total_shots * np.abs(c) * np.sqrt(var) / np.sum(np.abs(c) * np.sqrt(var))   # N_i proportional to |c_i| sigma_i
+print("uniform variance :", estimator_variance(uniform))
+print("optimal variance :", estimator_variance(optimal))
+print("theory minimum   :", np.sum(np.abs(c) * np.sqrt(var)) ** 2 / total_shots)
+
+# Monte Carlo check of the optimal allocation
+def simulate_energy(alloc, trials=20000):
+    energy = np.zeros(trials)
+    for ci, mui, ni in zip(c, mu, alloc):
+        ones_prob = (1 - mui) / 2
+        ones = rng.binomial(int(round(ni)), ones_prob, size=trials)
+        energy += ci * (1 - 2 * ones / int(round(ni)))
+    return energy
+
+print("simulated variance, uniform:", simulate_energy(uniform).var())
+print("simulated variance, optimal:", simulate_energy(optimal).var())
+
+# 4) Visualisation
+fig, ax = plt.subplots(figsize=(6.5, 4))
+ax.loglog(shot_counts, empirical_std, "o-", label="simulated standard error")
+ax.loglog(shot_counts, np.sqrt((1 - true_z ** 2) / shot_counts), "--", label="sqrt((1 - &lt;Z&gt;^2) / N)")
+ax.set_xlabel("shots N")
+ax.set_ylabel("standard deviation of the &lt;Z&gt; estimate")
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>p_one = sin(theta / 2) ** 2</dt><dd>For $\ket{\psi}=\cos\tfrac\theta2\ket{0}+\sin\tfrac\theta2\ket{1}$ the probability of reading 1 is $\sin^2\tfrac\theta2$, so $\langle Z\rangle=1-2p_1=\cos\theta$.</dd></div>
+          <div class="row"><dt>rng.binomial(shots, p_one, size=trials)</dt><dd>Simulates the number of 1 outcomes in $N$ shots, for 20000 independent experiments at once.</dd></div>
+          <div class="row"><dt>1.0 - 2.0 * ones / shots</dt><dd>Converts the count to an estimate of $\langle Z\rangle$: each shot contributes $+1$ for outcome 0 and $-1$ for outcome 1.</dd></div>
+          <div class="row"><dt>half_width = z_crit * sqrt(...)</dt><dd>A 95% interval built from each experiment's own estimated variance. Coverage should be about 0.95, and the script prints 0.946&ndash;0.953.</dd></div>
+          <div class="row"><dt>empirical std versus sqrt((1 - &lt;Z&gt;^2) / N)</dt><dd>The simulated standard deviation matches the formula to within sampling error, and the fitted slope is $-0.50$.</dd></div>
+          <div class="row"><dt>n_hoeffding and n_normal_worst</dt><dd>For $\varepsilon=0.01$, $\delta=0.05$: Hoeffding gives 73,778 shots, while the worst-case normal approximation gives 38,416. Hoeffding is distribution-free, hence more conservative.</dd></div>
+          <div class="row"><dt>optimal = total_shots * |c| * sqrt(var) / sum(...)</dt><dd>The allocation $N_i\propto|c_i|\sigma_i$. With coefficients 1, 0.5, 0.25 it lowers the variance from $3.19\times10^{-4}$ to $2.26\times10^{-4}$, matching the theoretical minimum, which the Monte Carlo run confirms.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- =====================================================  5  -->
+    <section id="s5" aria-labelledby="s5-h">
+      <h2 id="s5-h"><span class="sec-num">5</span>Interactive coding challenge</h2>
+
+      <div class="exercise">
+        <h3 style="margin-top:0">Challenge: build the Grover operator and estimate an amplitude without phase estimation</h3>
+        <p>Take a one-qubit state-preparation unitary $\mathcal{A}=R_Y(2\theta)$ with $a=\sin^2\theta=0.3$, so that $\mathcal{A}\ket{0}=\cos\theta\ket{0}+\sin\theta\ket{1}$ and the good state is $\ket{1}$. Using NumPy only:</p>
+        <ol>
+          <li>Build $S_0=\mathrm{diag}(-1,1)$, $S_\chi=\mathrm{diag}(1,-1)$ and $Q=-\mathcal{A}S_0\mathcal{A}^\dagger S_\chi$. Verify that $P_{\text{good}}(k)=|\langle1|Q^k\mathcal{A}|0\rangle|^2=\sin^2((2k+1)\theta)$ for $k=0,\dots,5$, and that the eigenphases of $Q$ are $\pm2\theta$.</li>
+          <li>Implement <code>mlae(ks, shots, rng)</code>: for each Grover depth $k$ in <code>ks</code> simulate <code>shots</code> measurements with a binomial draw, then return the estimate $\sin^2\hat\theta$, where $\hat\theta$ maximises the log-likelihood $\sum_k[h_k\ln\sin^2((2k+1)\theta)+(N-h_k)\ln\cos^2((2k+1)\theta)]$ on a fine grid of $\theta$.</li>
+          <li>Use depths $k\in\{0,1,3,7,15,\dots\}$ with 100 shots each. Count the total number of calls to $\mathcal{A}$ as $\sum_kN(2k+1)$, and compare the RMSE over 150 trials with plain sampling using the same number of calls, $\sqrt{a(1-a)/N_{\text{calls}}}$.</li>
+          <li>Predict first: should the MLAE error fall like $1/\sqrt{N_{\text{calls}}}$, or faster?</li>
+        </ol>
+
+        <button type="button" class="btn secondary" id="reveal-btn" aria-expanded="false" aria-controls="reveal-panel">Reveal solution &amp; walkthrough</button>
+
+        <div id="reveal-panel" hidden>
+          <figure class="codeblock">
+            <figcaption><span>challenge_solution.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+import math
+import numpy as np
+
+a_true = 0.3
+theta_true = math.asin(math.sqrt(a_true))
+
+# Part 1: Grover operator for A = R_Y(2 theta) acting on one qubit
+def ry(angle):
+    c, s = math.cos(angle / 2), math.sin(angle / 2)
+    return np.array([[c, -s], [s, c]], dtype=complex)
+
+A = ry(2 * theta_true)                               # A|0&gt; = cos(theta)|0&gt; + sin(theta)|1&gt;
+S0 = np.diag([-1.0, 1.0]).astype(complex)            # flips the sign of |0&gt;
+S_chi = np.diag([1.0, -1.0]).astype(complex)         # flips the sign of the "good" state |1&gt;
+Q = -A @ S0 @ A.conj().T @ S_chi                     # amplification operator (global sign fixed so eigenvalues are exp(+-2i theta))
+
+state = A @ np.array([1, 0], dtype=complex)
+print(f"{'k':&gt;3} {'P(good) from circuit':&gt;22} {'sin^2((2k+1) theta)':&gt;21}")
+for k in range(6):
+    print(f"{k:3d} {abs(state[1]) ** 2:22.10f} {math.sin((2 * k + 1) * theta_true) ** 2:21.10f}")
+    state = Q @ state
+eig_phases = np.sort(np.angle(np.linalg.eigvals(Q)))
+print("eigenphases of Q:", eig_phases, " expected +-2 theta =", 2 * theta_true)
+
+# Part 2: maximum-likelihood amplitude estimation, no phase-estimation register
+theta_grid = np.linspace(1e-6, math.pi / 2 - 1e-6, 40001)
+
+def mlae(ks, shots, rng):
+    log_like = np.zeros_like(theta_grid)
+    for k in ks:
+        p_good = math.sin((2 * k + 1) * theta_true) ** 2
+        hits = rng.binomial(shots, p_good)
+        angle = (2 * k + 1) * theta_grid
+        log_like += hits * np.log(np.sin(angle) ** 2 + 1e-300) + (shots - hits) * np.log(np.cos(angle) ** 2 + 1e-300)
+    return math.sin(theta_grid[np.argmax(log_like)]) ** 2
+
+rng = np.random.default_rng(5)
+shots = 100
+print(f"\n{'max k':&gt;6} {'A calls':&gt;9} {'MLAE RMSE':&gt;11} {'MC RMSE (same calls)':&gt;22}")
+for max_k in (0, 1, 3, 7, 15, 31, 63):
+    ks = [0] + [2 ** j - 1 for j in range(1, 20) if 2 ** j - 1 &lt;= max_k]    # k = 0, 1, 3, 7, 15, 31, 63 (up to max_k)
+    calls = sum(shots * (2 * k + 1) for k in ks)
+    estimates = np.array([mlae(ks, shots, rng) for _ in range(150)])
+    rmse = math.sqrt(np.mean((estimates - a_true) ** 2))
+    mc_rmse = math.sqrt(a_true * (1 - a_true) / calls)
+    print(f"{max_k:6d} {calls:9d} {rmse:11.5f} {mc_rmse:22.5f}")
+</code></pre>
+          </figure>
+
+          <div class="breakdown">
+            <h4>Conceptual walkthrough</h4>
+            <dl>
+              <div class="row"><dt>Part 1 output</dt><dd>The circuit probabilities match $\sin^2((2k+1)\theta)$ to ten digits: 0.3, 0.972, 0.0581, 0.6290, and so on. Each application of $Q$ rotates the state by $2\theta$ in the plane of $\ket{0},\ket{1}$, so after $k$ applications the angle is $(2k+1)\theta$. The eigenphases come out as $\pm1.1593=\pm2\theta$.</dd></div>
+              <div class="row"><dt>Sign of $Q$</dt><dd>The product $\mathcal{A}S_0\mathcal{A}^\dagger S_\chi$ has eigenvalues $-e^{\pm2i\theta}$, so the minus sign in the definition removes a global phase of $\pi$. Probabilities are unaffected, but eigenphases (and therefore phase estimation) are.</dd></div>
+              <div class="row"><dt>Why a likelihood works</dt><dd>Each circuit yields a binomial count whose success probability is a known function of $\theta$. The log-likelihood is the sum over circuits, so one maximisation uses every measurement. Deeper circuits are far more sensitive to $\theta$ (the angle is multiplied by $2k+1$) but their likelihood is periodic, so the shallow circuits are needed to select the right peak.</dd></div>
+              <div class="row"><dt>Doubling depths</dt><dd>The schedule $k=0,1,3,7,15,\dots$ roughly doubles the amplification each time. This keeps the total number of calls dominated by the deepest circuit, while all depths contribute information.</dd></div>
+              <div class="row"><dt>Result</dt><dd>With one run of 150 trials the RMSE falls from about 0.049 at 100 calls (the same as sampling) to about $6\times10^{-4}$ at $1.2\times10^4$ calls, while plain sampling at that many calls only reaches about $4\times10^{-3}$. The error therefore falls faster than $1/\sqrt{N_{\text{calls}}}$: between 1100 and 24700 calls the fitted slope is about $-0.8$, against $-0.5$ for plain sampling and $-1$ for ideal Heisenberg scaling. At the deepest settings the improvement levels off, partly because 150 trials only estimate the RMSE roughly.</dd></div>
+              <div class="row"><dt>Caveats</dt><dd>This is an ideal, noise-free simulation. On a real device, a circuit with $k$ Grover iterations has depth proportional to $k$, so hardware noise caps the useful $k$ (Module 02). Noise-aware variants of this method exist for exactly that reason.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================  6  -->
+    <section id="s6" aria-labelledby="s6-h">
+      <h2 id="s6-h"><span class="sec-num">6</span>Interactive knowledge check</h2>
+      <p>Choose one option for each question and press <strong>Check answer</strong>. You can change your choice and check again.</p>
+      <div id="quiz"></div>
+      <p id="score" aria-live="polite">Correct so far: 0 of 4</p>
+    </section>
+
+    <footer class="page-foot">
+      <p>QT-03 &amp; 04: Quantum Programming and Technologies Lab, Module 03. Labs 4.1 to 4.3, 4.4a, 4.5 and the challenge are pure NumPy and were run to produce the numbers quoted in the text; Lab 4.4b requires Qiskit.</p>
+    </footer>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------
+     Minimal Python syntax highlighter (no external dependency)
+  ------------------------------------------------------------ */
+  var KEYWORDS = new Set(['and','as','assert','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','None','True','False']);
+  var BUILTINS = new Set(['print','range','len','dict','zip','enumerate','sum','max','min','abs','float','int','str','list','set','sorted','format','tuple','ValueError']);
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightPython(src) {
+    var re = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?''')|((?:[fFrRbB]{1,2})?(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(@[A-Za-z_][\w.]*)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var t = m[0], e = esc(t);
+      if (m[1]) out += '<span class="tk-c">' + e + '</span>';
+      else if (m[2] || m[3]) out += '<span class="tk-s">' + e + '</span>';
+      else if (m[4]) out += '<span class="tk-d">' + e + '</span>';
+      else if (m[5]) out += '<span class="tk-n">' + e + '</span>';
+      else if (KEYWORDS.has(t)) out += '<span class="tk-k">' + e + '</span>';
+      else if (BUILTINS.has(t)) out += '<span class="tk-b">' + e + '</span>';
+      else if (src.charAt(re.lastIndex) === '(') out += '<span class="tk-f">' + e + '</span>';
+      else out += e;
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  document.querySelectorAll('figure.codeblock').forEach(function (fig) {
+    var code = fig.querySelector('code');
+    var raw = code.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
+    code.innerHTML = highlightPython(raw);
+    var btn = fig.querySelector('button.copy');
+    btn.addEventListener('click', function () {
+      var done = function (msg) {
+        btn.textContent = msg;
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+      } else {
+        done('Copy failed');
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------
+     MathJax helper (safe to call before the library has loaded)
+  ------------------------------------------------------------ */
+  function typeset(el) {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([el]).catch(function () {});
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Exercise: reveal / hide solution
+  ------------------------------------------------------------ */
+  var revealBtn = document.getElementById('reveal-btn');
+  var revealPanel = document.getElementById('reveal-panel');
+  revealBtn.addEventListener('click', function () {
+    var opening = revealPanel.hidden;
+    revealPanel.hidden = !opening;
+    revealBtn.setAttribute('aria-expanded', String(opening));
+    revealBtn.textContent = opening ? 'Hide solution & walkthrough' : 'Reveal solution & walkthrough';
+    if (opening) typeset(revealPanel);
+  });
+
+  /* ------------------------------------------------------------
+     Quiz
+  ------------------------------------------------------------ */
+  var QUIZ = [
+    {
+      id: 'q1',
+      stem: 'You estimate an expectation value by averaging $N$ measurement shots. By what factor must you increase $N$ to make the statistical error ten times smaller?',
+      options: [
+        { text: '$10\\times$', correct: false,
+          why: '<p>This would be right only if the error fell like $1/N$. Sampling error follows $\\sigma/\\sqrt N$, so a factor of 10 in $N$ shrinks it by just $\\sqrt{10}\\approx3.2$. (Ideal amplitude estimation is the method whose cost does scale like $1/\\varepsilon$.)</p>' },
+        { text: '$100\\times$', correct: true,
+          why: '<p>Error $\\propto1/\\sqrt N$, so a tenfold reduction needs $\\sqrt{N_{\\text{new}}/N}=10$, i.e. $N_{\\text{new}}=100N$. This is the $1/\\varepsilon^2$ cost of Monte Carlo and of shot noise; amplitude estimation would need only about $10\\times$ more applications of $\\mathcal{A}$ for the same gain.</p>' },
+        { text: '$1000\\times$', correct: false,
+          why: '<p>That would correspond to error $\\propto N^{-1/3}$. The central-limit scaling is $N^{-1/2}$, giving a factor of 100.</p>' },
+        { text: '$\\sqrt{10}\\approx3.2\\times$', correct: false,
+          why: '<p>This is the factor by which the error shrinks when $N$ grows tenfold, not the factor in $N$ needed for a tenfold reduction. Inverting the relationship squares it: $(10)^2=100$.</p>' }
+      ]
+    },
+    {
+      id: 'q2',
+      stem: 'Which time-stepping scheme for $i\\,\\dot\\psi=H\\psi$ preserves $\\|\\psi\\|$ <em>exactly</em> (up to rounding) for every step size?',
+      options: [
+        { text: 'Explicit Euler', correct: false,
+          why: '<p>Each Euler step multiplies an energy component by $1-i\\lambda\\,dt$, whose modulus is $\\sqrt{1+\\lambda^2dt^2}>1$. The norm grows by a small factor every step (Problem 2).</p>' },
+        { text: 'Fourth-order Runge&ndash;Kutta', correct: false,
+          why: '<p>RK4 is very accurate, so its norm drift is tiny (about $10^{-16}$ in Lab 4.2), but it is not structurally unitary: its amplification factor is a truncated Taylor series of $e^{-i\\lambda dt}$ and differs from modulus 1 at order $dt^{6}$.</p>' },
+        { text: 'Cayley (Crank&ndash;Nicolson)', correct: true,
+          why: '<p>The step matrix $(I+\\tfrac i2H\\,dt)^{-1}(I-\\tfrac i2H\\,dt)$ has eigenvalues $\\frac{1-i\\lambda dt/2}{1+i\\lambda dt/2}$, a ratio of complex conjugates with modulus exactly 1. It is unitary for any $dt$ and is second-order accurate in the phase.</p>' },
+        { text: 'All of them, if $dt$ is small enough', correct: false,
+          why: '<p>Small steps reduce drift but do not remove it for Euler or RK4: their multipliers are not on the unit circle. Only methods that are unitary by construction (Cayley, exact exponentials, Trotter products) preserve the norm for all $dt$.</p>' }
+      ]
+    },
+    {
+      id: 'q3',
+      stem: 'A second-order Suzuki&ndash;Trotter formula simulates $e^{-iHt}$ with $r$ steps. If you double $r$, the error falls by roughly what factor?',
+      options: [
+        { text: '$2$', correct: false,
+          why: '<p>A factor of 2 per doubling is first-order behaviour (error $\\propto1/r$), as for the Lie&ndash;Trotter formula in Lab 4.4a.</p>' },
+        { text: '$4$', correct: true,
+          why: '<p>For second order the error scales like $t^3/r^2$, so doubling $r$ divides it by $2^2=4$. Lab 4.4a measures a slope of $-2.01$ on a log&ndash;log plot and shows the error dropping by about 4 at each doubling.</p>' },
+        { text: '$8$', correct: false,
+          why: '<p>A factor of 8 per doubling would indicate third-order convergence ($1/r^3$). The symmetric second-order formula is exactly second order.</p>' },
+        { text: 'It does not change', correct: false,
+          why: '<p>The error vanishes as $r\\to\\infty$ because each step becomes small and the commutator terms shrink. It would stay fixed only if $A$ and $B$ were scaled together, which is not the case here.</p>' }
+      ]
+    },
+    {
+      id: 'q4',
+      stem: 'Which statement about the HHL algorithm is correct?',
+      options: [
+        { text: 'It returns the classical solution vector $x$ in time logarithmic in the matrix size.', correct: false,
+          why: '<p>HHL prepares a <em>quantum state</em> encoding $x$ in its amplitudes. Reading all $N$ entries would take at least $N$ repeated runs, which destroys any logarithmic scaling.</p>' },
+        { text: 'It prepares $\\ket{x}\\propto A^{-1}\\ket{b}$, and is useful mainly when only a few properties such as $\\langle x|M|x\\rangle$ are needed.', correct: true,
+          why: '<p>The output is the normalised state $\\sum_j(\\beta_j/\\lambda_j)\\ket{u_j}$. Expectation values of simple operators can be estimated by sampling, but the full vector cannot be extracted cheaply. State preparation of $\\ket{b}$ and sparse access to $A$ are also assumed.</p>' },
+        { text: 'Its success probability does not depend on the condition number.', correct: false,
+          why: '<p>The post-selection probability is $C^2\\|A^{-1}b\\|^2$ with $C\\le\\lambda_{\\min}$, which is at least $1/\\kappa^2$ and can be that small. Large $\\kappa$ also demands finer phase-estimation resolution, so cost grows with $\\kappa$.</p>' },
+        { text: 'It works for any matrix with no assumptions on its structure.', correct: false,
+          why: '<p>HHL needs a Hermitian (or Hermitianised) matrix that is sparse or otherwise efficiently simulable, a manageable condition number, and an efficient way to prepare $\\ket{b}$. Without those, the claimed speedup disappears.</p>' }
+      ]
+    }
+  ];
+
+  var quizRoot = document.getElementById('quiz');
+  var scoreEl = document.getElementById('score');
+  var results = {};
+
+  function updateScore() {
+    var n = 0;
+    QUIZ.forEach(function (q) { if (results[q.id]) n += 1; });
+    scoreEl.textContent = 'Correct so far: ' + n + ' of ' + QUIZ.length;
+  }
+
+  QUIZ.forEach(function (q, qi) {
+    var fs = document.createElement('fieldset');
+    fs.className = 'q-card';
+
+    var html = '<legend>Question ' + (qi + 1) + ' of ' + QUIZ.length + '</legend>';
+    html += '<p class="q-stem">' + q.stem + '</p>';
+    q.options.forEach(function (o, oi) {
+      var inputId = q.id + '-opt-' + oi;
+      html += '<label class="q-option" for="' + inputId + '">' +
+              '<input type="radio" id="' + inputId + '" name="' + q.id + '" value="' + oi + '">' +
+              '<span>' + o.text + '</span></label>';
+    });
+    html += '<div class="q-actions"><button type="button" class="btn">Check answer</button></div>';
+    html += '<div class="q-explain" role="status" aria-live="polite"></div>';
+    fs.innerHTML = html;
+    quizRoot.appendChild(fs);
+
+    var box = fs.querySelector('.q-explain');
+    var btn = fs.querySelector('button.btn');
+
+    function clearFeedback() {
+      fs.querySelectorAll('.q-option').forEach(function (l) { l.classList.remove('is-correct', 'is-wrong'); });
+      box.className = 'q-explain';
+      box.innerHTML = '';
+    }
+
+    fs.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.type === 'radio') {
+        clearFeedback();
+        delete results[q.id];
+        updateScore();
+      }
+    });
+
+    btn.addEventListener('click', function () {
+      var sel = fs.querySelector('input[type="radio"]:checked');
+      clearFeedback();
+      if (!sel) {
+        box.className = 'q-explain is-warn';
+        box.innerHTML = '<p class="q-verdict">No answer selected.</p><p>Pick one option, then press Check answer.</p>';
+        return;
+      }
+      var opt = q.options[Number(sel.value)];
+      sel.closest('.q-option').classList.add(opt.correct ? 'is-correct' : 'is-wrong');
+      box.className = 'q-explain ' + (opt.correct ? 'is-correct' : 'is-wrong');
+      box.innerHTML = '<p class="q-verdict">' + (opt.correct ? 'Correct.' : 'Incorrect.') + '</p>' + opt.why;
+      results[q.id] = opt.correct;
+      updateScore();
+      typeset(box);
+    });
+  });
+})();
+</script>
+</body>
+</html>
