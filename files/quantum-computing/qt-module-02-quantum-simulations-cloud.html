@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 02 · Quantum Simulations and Cloud-based Quantum Processing</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+
+<!-- MathJax 3: configured before the library loads -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      macros: {
+        ket: ['{\\left|#1\\right\\rangle}', 1],
+        bra: ['{\\left\\langle #1\\right|}', 1],
+        braket: ['{\\left\\langle #1\\middle|#2\\right\\rangle}', 2],
+        Tr: '{\\operatorname{Tr}}'
+      }
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    --ink: #1b2235;
+    --ink-2: #48526e;
+    --paper: #f5f6fb;
+    --card: #ffffff;
+    --rule: #d8dcee;
+    --indigo: #3a48c8;
+    --indigo-deep: #27319a;
+    --indigo-soft: #eceefc;
+    --teal: #0f6f68;
+    --teal-soft: #e5f4f1;
+    --amber: #9a4a07;
+    --amber-soft: #fcf1dc;
+    --ok: #166534;
+    --ok-soft: #e4f5e9;
+    --bad: #b01c1c;
+    --bad-soft: #fde8e8;
+    --code-bg: #0f172a;
+    --code-bar: #1e293b;
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    margin: 0;
+  }
+  .skip-link { position: absolute; left: -999px; top: 0; background: var(--indigo); color: #fff; padding: .5rem 1rem; z-index: 50; }
+  .skip-link:focus { left: .5rem; top: .5rem; }
+
+  /* ---------- Header ---------- */
+  .masthead { background: var(--indigo-deep); color: #fff; }
+  .masthead .inner { max-width: 74rem; margin: 0 auto; padding: 2.75rem 1.5rem 2.5rem; }
+  .masthead .course-tag { font-family: system-ui, sans-serif; font-size: .9rem; color: #c9cffa; margin: 0 0 .75rem; }
+  .masthead h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.15; font-weight: 700; margin: 0 0 1rem; max-width: 22ch; letter-spacing: -0.01em; }
+  .masthead p.lede { max-width: 62ch; color: #e3e6ff; margin: 0; }
+
+  /* ---------- Layout ---------- */
+  .shell { max-width: 74rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  .toc { font-family: system-ui, sans-serif; font-size: .92rem; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: .4rem .75rem; color: var(--ink-2); text-decoration: none; border-left: 3px solid var(--rule); }
+  .toc a:hover, .toc a:focus-visible { color: var(--indigo-deep); border-left-color: var(--indigo); background: var(--indigo-soft); outline: none; }
+  .toc .toc-title { font-weight: 600; color: var(--ink); margin: 0 0 .5rem; }
+  @media (min-width: 1024px) {
+    .toc { position: sticky; top: 1.5rem; align-self: start; }
+  }
+  .content { min-width: 0; max-width: 52rem; }
+
+  /* ---------- Typography (scoped so Tailwind preflight cannot override) ---------- */
+  .course h2 { font-size: 1.85rem; line-height: 1.25; font-weight: 700; margin: 3.5rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--indigo); letter-spacing: -0.005em; }
+  .course h2 .sec-num { color: var(--indigo); margin-right: .5rem; }
+  .course h3 { font-size: 1.3rem; line-height: 1.3; font-weight: 600; margin: 2.25rem 0 .6rem; }
+  .course h4 { font-size: 1.08rem; font-weight: 600; margin: 1.5rem 0 .4rem; }
+  .course p { margin: 0 0 1rem; max-width: 68ch; }
+  .course ul, .course ol { margin: 0 0 1rem; padding-left: 1.4rem; max-width: 68ch; }
+  .course ul { list-style: disc; }
+  .course ol { list-style: decimal; }
+  .course li { margin-bottom: .35rem; }
+  .course a { color: var(--indigo-deep); }
+  .course code { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .86em; background: var(--indigo-soft); padding: .08em .35em; border-radius: 4px; }
+  .course pre code { background: none; padding: 0; font-size: inherit; }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .25rem 0; }
+
+  /* ---------- Callouts ---------- */
+  .callout { background: var(--indigo-soft); border-left: 5px solid var(--indigo); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem .6rem; margin: 1.5rem 0; }
+  .callout .callout-title { font-family: system-ui, sans-serif; font-weight: 700; font-size: .98rem; margin: 0 0 .5rem; color: var(--indigo-deep); }
+  .callout.note { background: var(--teal-soft); border-left-color: var(--teal); }
+  .callout.note .callout-title { color: var(--teal); }
+  .callout.warn { background: var(--amber-soft); border-left-color: var(--amber); }
+  .callout.warn .callout-title { color: var(--amber); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0 1.5rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+  .course table { border-collapse: collapse; width: 100%; font-size: .95rem; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .course th, .course td { text-align: left; padding: .6rem .85rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .course th { background: var(--indigo-soft); color: var(--indigo-deep); font-weight: 600; }
+  .course tr:last-child td { border-bottom: none; }
+
+  /* ---------- ASCII diagrams ---------- */
+  figure.diagram { margin: 1.25rem 0 1.5rem; }
+  figure.diagram pre { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; line-height: 1.35; color: var(--ink); margin: 0; }
+  figure.diagram figcaption { font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); margin-top: .5rem; }
+
+  /* ---------- Details / solutions ---------- */
+  .problem { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem 1.25rem; margin: 1.5rem 0; }
+  .problem h3 { margin-top: 0; }
+  .course details.solution { border: 1px solid var(--indigo); border-radius: 8px; margin-top: 1rem; background: #fbfbff; }
+  .course details.solution > summary { cursor: pointer; padding: .7rem 1rem; font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); list-style: none; }
+  .course details.solution > summary::-webkit-details-marker { display: none; }
+  .course details.solution > summary::before { content: '+'; display: inline-block; width: 1.4rem; font-weight: 700; }
+  .course details.solution[open] > summary::before { content: '\2212'; }
+  .course details.solution > summary:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 8px; }
+  .course details.solution .solution-body { padding: .25rem 1.25rem 1rem; border-top: 1px solid var(--rule); }
+  .deep-dive { background: var(--teal-soft); border-left: 5px solid var(--teal); border-radius: 0 8px 8px 0; padding: .9rem 1.2rem .4rem; margin: 1.25rem 0 .25rem; }
+  .deep-dive h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--teal); }
+
+  /* ---------- Code ---------- */
+  figure.codeblock { margin: 1.5rem 0 1rem; border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+  figure.codeblock figcaption { display: flex; justify-content: space-between; align-items: center; background: var(--code-bar); color: #cbd5e1; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; padding: .45rem .9rem; }
+  figure.codeblock button.copy { font-family: system-ui, sans-serif; font-size: .78rem; background: transparent; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: .2rem .65rem; cursor: pointer; }
+  figure.codeblock button.copy:hover { background: #334155; }
+  figure.codeblock button.copy:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+  figure.codeblock pre { margin: 0; padding: 1rem 1.1rem 1.2rem; overflow-x: auto; color: #e2e8f0; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.6; tab-size: 4; }
+  .tk-c { color: #94a3b8; font-style: italic; }
+  .tk-k { color: #c4b5fd; }
+  .tk-s { color: #86efac; }
+  .tk-n { color: #fdba74; }
+  .tk-b { color: #7dd3fc; }
+  .tk-f { color: #93c5fd; }
+  .tk-d { color: #f9a8d4; }
+
+  .breakdown { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.25rem .5rem; margin: 0 0 2rem; }
+  .breakdown h4 { margin-top: 0; font-family: system-ui, sans-serif; color: var(--indigo-deep); }
+  .breakdown dl { margin: 0; }
+  .breakdown .row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .25rem 1.25rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+  .breakdown .row:first-of-type { border-top: none; }
+  .breakdown dt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; color: var(--indigo-deep); overflow-wrap: anywhere; line-height: 1.5; }
+  .breakdown dd { margin: 0; font-size: .98rem; line-height: 1.6; }
+  @media (max-width: 720px) { .breakdown .row { grid-template-columns: 1fr; } }
+
+  /* ---------- Exercise ---------- */
+  .exercise { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+  .btn { font-family: system-ui, sans-serif; font-weight: 600; font-size: .95rem; background: var(--indigo); color: #fff; border: none; border-radius: 8px; padding: .65rem 1.2rem; cursor: pointer; }
+  .btn:hover { background: var(--indigo-deep); }
+  .btn:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+  .btn.secondary { background: var(--card); color: var(--indigo-deep); border: 2px solid var(--indigo); }
+  .btn.secondary:hover { background: var(--indigo-soft); }
+  #reveal-panel { margin-top: 1.25rem; }
+
+  /* ---------- Quiz ---------- */
+  .q-card { border: 1px solid var(--rule); background: var(--card); border-radius: 10px; padding: 1.1rem 1.4rem 1.3rem; margin: 0 0 1.5rem; }
+  .q-card legend { font-weight: 600; padding: 0 .4rem; max-width: 100%; }
+  .q-stem { margin: .25rem 0 .9rem; }
+  .q-option { display: flex; gap: .75rem; align-items: flex-start; border: 2px solid var(--rule); border-radius: 8px; padding: .6rem .9rem; margin-bottom: .55rem; cursor: pointer; font-family: system-ui, sans-serif; font-size: .98rem; line-height: 1.5; background: #fff; }
+  .q-option:hover { border-color: var(--indigo); }
+  .q-option input { margin-top: .3rem; accent-color: var(--indigo); }
+  .q-option:focus-within { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .q-option.is-correct { border-color: var(--ok); background: var(--ok-soft); }
+  .q-option.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q-actions { margin-top: .9rem; }
+  .q-explain { margin-top: 1rem; border-radius: 8px; padding: .8rem 1.1rem .4rem; border: 2px solid transparent; }
+  .q-explain:empty { display: none; }
+  .q-explain.is-correct { background: var(--ok-soft); border-color: var(--ok); }
+  .q-explain.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .q-explain.is-warn { background: var(--amber-soft); border-color: var(--amber); }
+  .q-verdict { font-family: system-ui, sans-serif; font-weight: 700; margin-bottom: .4rem !important; }
+  .q-explain.is-correct .q-verdict { color: var(--ok); }
+  .q-explain.is-wrong .q-verdict { color: var(--bad); }
+  #score { font-family: system-ui, sans-serif; font-weight: 600; color: var(--indigo-deep); }
+
+  footer.page-foot { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1.25rem; font-family: system-ui, sans-serif; font-size: .88rem; color: var(--ink-2); }
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to module content</a>
+
+<header class="masthead">
+  <div class="inner">
+    <p class="course-tag">QT-03 &amp; 04: Quantum Programming and Technologies Lab</p>
+    <h1>Module 02: Quantum Simulations and Cloud-based Quantum Processing</h1>
+    <p class="lede">You will see where classical simulation runs out of memory, model realistic noise, rehearse a job locally against a device snapshot, and then submit the same workflow to a cloud quantum processor.</p>
+  </div>
+</header>
+
+<div class="shell">
+<div class="lg:grid lg:gap-10 pt-8" style="grid-template-columns: 14rem minmax(0, 1fr);">
+
+  <nav class="toc mb-8 lg:mb-0" aria-label="Module sections">
+    <p class="toc-title">In this module</p>
+    <ol>
+      <li><a href="#s1">1. Core definitions and prerequisites</a></li>
+      <li><a href="#s2">2. Concept deep-dive</a></li>
+      <li><a href="#s3">3. Solved analytical problems</a></li>
+      <li><a href="#s4">4. Programming lab</a></li>
+      <li><a href="#s5">5. Coding challenge</a></li>
+      <li><a href="#s6">6. Knowledge check</a></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="content course">
+
+    <div class="callout note">
+      <p class="callout-title">Learning outcomes</p>
+      <ul>
+        <li>Estimate the memory cost of statevector and density-matrix simulation and choose a simulation method that matches the circuit.</li>
+        <li>Write noise as Kraus channels, then build Aer noise models from relaxation, depolarising and readout errors.</li>
+        <li>Move a program through the validation ladder: ideal simulation, noisy local emulation, cloud hardware.</li>
+        <li>Submit, monitor and retrieve cloud jobs with the Qiskit Runtime primitives, and correct readout error by calibration.</li>
+      </ul>
+      <p><strong>Environment:</strong> Python 3.10 or newer, then <code>pip install qiskit qiskit-aer qiskit-ibm-runtime matplotlib numpy</code>. The current IBM documentation targets Qiskit 2.x with qiskit-ibm-runtime 0.4x and qiskit-aer 0.17. Labs 4.1 to 4.3 run entirely on your own machine. Only Lab 4.4 needs an IBM Quantum Platform account.</p>
+    </div>
+
+    <!-- =====================================================  1  -->
+    <section id="s1" aria-labelledby="s1-h">
+      <h2 id="s1-h"><span class="sec-num">1</span>Core definitions and prerequisites</h2>
+
+      <p><strong>Prerequisites.</strong> Module 01 (circuits, fidelity, partial trace), matrix multiplication and the Kronecker product, the exponential decay law, and basic probability. You should be comfortable reading Qiskit code that uses <code>transpile</code> and <code>StatevectorSampler</code>.</p>
+
+      <div class="callout">
+        <p class="callout-title">Definition: classical cost of exact simulation</p>
+        <p>An $n$-qubit pure state has $2^n$ complex amplitudes, and a density matrix has $4^n$ entries. With double precision (<code>complex128</code>, 16 bytes per entry):</p>
+        $$M_{\text{statevector}}=16\cdot 2^{n}\ \text{bytes},\qquad M_{\text{density}}=16\cdot 4^{n}\ \text{bytes}.$$
+        <p>Single precision halves these numbers. Every gate must touch (a fraction of) all $2^n$ amplitudes, so run time grows exponentially too.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: simulation methods</p>
+        <ul>
+          <li><strong>Statevector.</strong> Stores $\ket{\psi}\in\mathbb{C}^{2^n}$. Exact, any gate, sampling is cheap.</li>
+          <li><strong>Density matrix.</strong> Stores $\rho$. Needed for exact mixed-state noise evolution.</li>
+          <li><strong>Stabilizer (Clifford).</strong> Tracks the $n$ Pauli generators that stabilise the state, using $O(n^2)$ bits. Valid only for Clifford circuits ($H$, $S$, CNOT, Pauli gates, with Pauli measurements). By the Gottesman&ndash;Knill theorem such circuits are classically simulable in polynomial time.</li>
+          <li><strong>Matrix product state (MPS).</strong> Writes the state as a chain of small tensors with bond dimension $\chi$. Memory is about $O(n\chi^2)$, so it is efficient while entanglement across every cut stays low.</li>
+        </ul>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: quantum channel and Kraus operators</p>
+        <p>Noise acts on a density matrix as a completely positive, trace-preserving map</p>
+        $$\mathcal{E}(\rho)=\sum_k K_k\,\rho\,K_k^{\dagger},\qquad \sum_k K_k^{\dagger}K_k=I.$$
+        <p><strong>Amplitude damping</strong> (energy relaxation, $T_1$) with decay probability $\gamma=1-e^{-t/T_1}$:</p>
+        $$K_0=\begin{pmatrix}1&0\\0&\sqrt{1-\gamma}\end{pmatrix},\qquad K_1=\begin{pmatrix}0&\sqrt{\gamma}\\0&0\end{pmatrix}.$$
+        <p><strong>Dephasing.</strong> Off-diagonal elements of $\rho$ decay as $e^{-t/T_2}$, where $\dfrac{1}{T_2}=\dfrac{1}{2T_1}+\dfrac{1}{T_\varphi}$ and $T_\varphi$ is the pure-dephasing time. Always $T_2\le 2T_1$.</p>
+        <p><strong>Depolarising channel</strong> in the Pauli form used in Module 01: $\mathcal{E}(\rho)=(1-p)\rho+\tfrac{p}{3}(X\rho X+Y\rho Y+Z\rho Z)$.</p>
+      </div>
+
+      <div class="callout warn">
+        <p class="callout-title">Warning: two conventions for "depolarising probability"</p>
+        <p>Qiskit Aer's <code>depolarizing_error(param, n)</code> implements $\mathcal{E}(\rho)=(1-\lambda)\rho+\lambda\,\tfrac{I}{2^n}$ with $\lambda=$ <code>param</code>. For one qubit the probability of an actual Pauli error is $p=\tfrac34\lambda$, so $\lambda=\tfrac43p$. For two qubits an error occurs with probability $\tfrac{15}{16}\lambda$. When comparing Cirq's <code>depolarize(p)</code> with Aer, convert first.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Definition: readout error and the confusion matrix</p>
+        <p>Let $p_{\text{true}}$ be the outcome distribution of the ideal measurement and $p_{\text{meas}}$ the one you observe. For a column-stochastic confusion matrix $A$ with $A_{ij}=P(\text{read } i\mid\text{prepared } j)$,</p>
+        $$p_{\text{meas}}=A\,p_{\text{true}},\qquad p_{\text{mitigated}}=A^{-1}p_{\text{meas}}.$$
+        <p>If readout errors are independent across qubits, $A=a_1\otimes a_2\otimes\cdots\otimes a_n$ with a $2\times2$ matrix $a_q$ per qubit.</p>
+      </div>
+
+      <div class="callout">
+        <p class="callout-title">Vocabulary of cloud quantum processing</p>
+        <ul>
+          <li><strong>Backend / QPU.</strong> A specific device, described by its qubit count, basis gates and coupling map (together, its <em>target</em>).</li>
+          <li><strong>ISA circuit.</strong> A circuit written in the backend's instruction set architecture: only native gates, only on physically connected qubit pairs. Hardware primitives require it.</li>
+          <li><strong>Primitives.</strong> <code>SamplerV2</code> returns bitstring samples. <code>EstimatorV2</code> returns expectation values $\langle O\rangle$ with standard errors.</li>
+          <li><strong>PUB (primitive unified bloc).</strong> The unit of work you pass to a primitive, such as <code>(circuit, observables)</code> for the estimator.</li>
+          <li><strong>Job and execution mode.</strong> A submitted workload. <em>Job mode</em> runs one job, <em>batch mode</em> groups independent jobs, <em>session mode</em> reserves the device for dependent iterative work. IBM's documentation states that the Open Plan supports only job and batch modes.</li>
+          <li><strong>Error suppression vs mitigation.</strong> Suppression (dynamical decoupling, Pauli twirling) reduces errors during execution. Mitigation (readout correction, zero-noise extrapolation) post-processes results, usually at the price of more shots.</li>
+        </ul>
+      </div>
+
+      <div class="callout warn">
+        <p class="callout-title">Warning: protect your API key</p>
+        <p>Never paste an API key into a script you share or commit. Save it once with <code>QiskitRuntimeService.save_account</code> or read it from an environment variable, and keep it out of notebooks and repositories.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================  2  -->
+    <section id="s2" aria-labelledby="s2-h">
+      <h2 id="s2-h"><span class="sec-num">2</span>Concept deep-dive</h2>
+
+      <h3>2.1 The validation ladder</h3>
+      <p>Hardware time is scarce, so a good workflow climbs three rungs and compares results at each one.</p>
+
+      <figure class="diagram">
+<pre>
+ ┌────────────────────┐    ┌────────────────────────┐    ┌──────────────────────┐
+ │ RUNG 1: IDEAL SIM  │ ─▶ │ RUNG 2: NOISY EMULATION│ ─▶ │ RUNG 3: CLOUD QPU    │
+ │ exact answer,      │    │ device snapshot or     │    │ real device, queue,  │
+ │ debug the logic    │    │ custom noise model;    │    │ small shot budget,   │
+ │                    │    │ predict degradation    │    │ compare to rung 2    │
+ └────────────────────┘    └────────────────────────┘    └──────────────────────┘
+      expected answer          expected damage              observed behaviour
+</pre>
+        <figcaption>The gap between rungs 2 and 3 is unmodelled physics: crosstalk, drift, leakage, correlated errors.</figcaption>
+      </figure>
+
+      <h3>2.2 How far can exact simulation go?</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Qubits $n$</th><th>Statevector ($16\cdot2^n$ B)</th><th>Density matrix ($16\cdot4^n$ B)</th></tr></thead>
+          <tbody>
+            <tr><td>10</td><td>16 KiB</td><td>16 MiB</td></tr>
+            <tr><td>15</td><td>512 KiB</td><td>16 GiB</td></tr>
+            <tr><td>20</td><td>16 MiB</td><td>16 TiB</td></tr>
+            <tr><td>25</td><td>512 MiB</td><td>16 PiB</td></tr>
+            <tr><td>30</td><td>16 GiB</td><td>far beyond any machine</td></tr>
+            <tr><td>35</td><td>512 GiB</td><td>far beyond any machine</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Each added qubit doubles the statevector and quadruples the density matrix. A 15-qubit density matrix needs the same memory as a 30-qubit statevector, which is why noisy simulation hits a wall far earlier than ideal simulation. Two ways round the wall are the <em>trajectory</em> method (sample noisy pure-state runs and average) and special structure (stabilizer or MPS).</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Memory scaling</th><th>Use it when</th><th>Limit</th></tr></thead>
+          <tbody>
+            <tr><td>Statevector</td><td>$2^n$</td><td>Up to roughly 30 qubits, arbitrary gates</td><td>Exponential memory and time</td></tr>
+            <tr><td>Density matrix</td><td>$4^n$</td><td>Exact noisy evolution, about 12 to 14 qubits</td><td>Very early memory wall</td></tr>
+            <tr><td>Stabilizer</td><td>$n^2$</td><td>Clifford circuits, error-correction codes, GHZ</td><td>Any $T$ or rotation gate breaks it</td></tr>
+            <tr><td>MPS</td><td>$n\chi^2$</td><td>Low-entanglement states, 1D-like circuits, large $n$</td><td>Cost explodes as $\chi$ grows with entanglement</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.3 The life of a cloud job</h3>
+      <figure class="diagram">
+<pre>
+  your machine                               IBM cloud                      device
+ ┌──────────────┐   submit    ┌─────────┐   ┌─────────┐   ┌─────────┐   ┌─────────┐
+ │ transpile to │ ──────────▶ │ QUEUED  │ ▶ │ RUNNING │ ▶ │  DONE   │ ▶ │ results │
+ │ ISA circuit  │   job id    └─────────┘   └─────────┘   └─────────┘   └─────────┘
+ └──────────────┘                  │             │
+                                   ▼             ▼
+                               CANCELLED       ERROR
+</pre>
+        <figcaption>Compilation happens locally before submission. The wait in the queue is usually much longer than the quantum execution itself.</figcaption>
+      </figure>
+      <p>Because queue time dominates for small workloads, group independent circuits into one job or one batch, keep jobs lean, and store the job ID so you can retrieve results later with <code>service.job(job_id)</code> instead of keeping a script alive.</p>
+
+      <h3>2.4 Why two-qubit gates set the error budget</h3>
+      <p>To first order, a circuit succeeds with probability close to the product of the fidelities of its operations:</p>
+      $$P_{\text{success}}\approx\prod_g(1-\epsilon_g).$$
+      <p>Two-qubit gates have error rates roughly an order of magnitude higher than single-qubit gates, and they are the operations routing multiplies. With $\epsilon_{\text{cx}}=1\%$:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Number of CNOTs</th><th>$0.99^{N}$</th></tr></thead>
+          <tbody>
+            <tr><td>10</td><td>0.904</td></tr>
+            <tr><td>50</td><td>0.605</td></tr>
+            <tr><td>100</td><td>0.366</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>This is why Module 01 counted <code>cx</code> gates after transpilation, and why transpiling at a higher <code>optimization_level</code> for hardware is worth the compile time.</p>
+
+      <h3>2.5 How noise models approximate hardware</h3>
+      <p>An Aer noise model attaches a channel to each gate type: relaxation during the gate duration, a depolarising term for control error, and a confusion matrix at measurement. This captures average behaviour. It does not capture drift between calibrations, crosstalk between neighbouring qubits, leakage out of the qubit subspace or correlated errors, so a noisy emulation is a <em>prediction to test</em>, not a guarantee.</p>
+
+      <h3>2.6 Error suppression and mitigation in practice</h3>
+      <ul>
+        <li><strong>Dynamical decoupling</strong> inserts pulse sequences on idle qubits so that low-frequency dephasing averages out.</li>
+        <li><strong>Pauli twirling</strong> randomises coherent errors into stochastic Pauli errors that are easier to mitigate.</li>
+        <li><strong>Readout correction</strong> inverts the confusion matrix, as in Problem 3. The inverse amplifies shot noise by up to $1/(1-2\epsilon)^n$, which grows exponentially with the number of measured qubits.</li>
+        <li><strong>Zero-noise extrapolation</strong> runs the circuit at amplified noise levels and extrapolates the observable to zero noise, paying with extra shots and some bias.</li>
+      </ul>
+      <p>IBM's documentation notes that local testing mode has no built-in suppression or mitigation, so those options only take effect on real hardware or a hardware-faithful service.</p>
+
+      <h3>2.7 Providers at a glance</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Platform</th><th>Typical access pattern</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>IBM Quantum Platform</td><td>Qiskit Runtime primitives, <code>QiskitRuntimeService</code></td><td>Used in Lab 4.4. Local testing mode accepts the same primitive code.</td></tr>
+            <tr><td>Amazon Braket</td><td>Braket SDK, devices from several hardware providers, managed simulators</td><td>Check the provider documentation for devices and pricing.</td></tr>
+            <tr><td>Azure Quantum</td><td>Provider-specific targets submitted through Azure</td><td>Check the provider documentation for targets and pricing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Cloud offerings, plans and device lists change often, so confirm current limits and pricing on the provider's own pages before planning a course project around them.</p>
+    </section>
+
+    <!-- =====================================================  3  -->
+    <section id="s3" aria-labelledby="s3-h">
+      <h2 id="s3-h"><span class="sec-num">3</span>Immediate solved problems (analytical)</h2>
+      <p>Attempt each problem on paper first, then open the solution.</p>
+
+      <article class="problem" aria-labelledby="p1-h">
+        <h3 id="p1-h">Problem 1: The memory wall</h3>
+        <p>(a) How much memory does a 30-qubit double-precision statevector need? (b) What is the largest number of qubits whose density matrix fits in 16 GiB? (c) A 28-qubit statevector is stored in single precision. How much memory is that?</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1 (a).</strong> $M=16\cdot2^{30}$ bytes $=2^{4}\cdot2^{30}=2^{34}$ bytes. Since $1\ \text{GiB}=2^{30}$ bytes, $M=2^{4}=16$ GiB.</p>
+            <p><strong>Step 2 (b).</strong> Set $16\cdot4^n\le16\cdot2^{30}$, i.e. $4^n\le2^{30}$. Since $4^n=2^{2n}$, we need $2n\le30$, so $n_{\max}=15$.</p>
+            <p><strong>Step 3 (c).</strong> Single precision uses 8 bytes per complex amplitude: $M=8\cdot2^{28}=2^{3}\cdot2^{28}=2^{31}$ bytes $=2$ GiB.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why work in powers of two?</em> Every quantity here is $2^k$, and GiB is also a power of two, so exponents just add or subtract. Converting to decimal numbers hides the pattern and invites slips.</p>
+              <p><em>Why 16 bytes?</em> A complex amplitude stores a real and an imaginary part, each a 64-bit float (8 bytes), giving 16 bytes. Forgetting this factor underestimates memory by 16 times, a common error.</p>
+              <p><em>Why does the density matrix reach the wall at half the qubits?</em> It holds $2^n\times2^n$ entries, which is the square of the statevector length. Squaring a power of two doubles the exponent, so (b) gives $n=15$ rather than 30.</p>
+              <p><em>Real limit.</em> The simulator also needs working memory beyond the state itself, so practical limits sit a little below these ideal numbers.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p2-h">
+        <h3 id="p2-h">Problem 2: Relaxation of a qubit during idling</h3>
+        <p>A qubit has $T_1=100\ \mu\text{s}$ and idles for $t=50\ \mu\text{s}$ in an amplitude-damping channel. (a) Starting in $\ket{1}$, find the population left in $\ket{1}$. (b) Starting in $\ket{+}$, find the fidelity of the final state with $\ket{+}$.</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1: decay probability.</strong> $\gamma=1-e^{-t/T_1}=1-e^{-0.5}\approx0.3935$.</p>
+            <p><strong>Step 2 (a).</strong> For $\rho=\ket{1}\!\bra{1}$: $K_0\rho K_0^\dagger=(1-\gamma)\ket{1}\!\bra{1}$ and $K_1\rho K_1^\dagger=\gamma\ket{0}\!\bra{0}$. So $\rho'=\mathrm{diag}(\gamma,\,1-\gamma)$ and the population left in $\ket{1}$ is $1-\gamma=e^{-0.5}\approx0.6065$.</p>
+            <p><strong>Step 3 (b): propagate $\ket{+}$.</strong> With $\rho=\tfrac12\begin{pmatrix}1&1\\1&1\end{pmatrix}$:
+            $$K_0\rho K_0^\dagger=\tfrac12\begin{pmatrix}1&\sqrt{1-\gamma}\\\sqrt{1-\gamma}&1-\gamma\end{pmatrix},\qquad K_1\rho K_1^\dagger=\tfrac12\begin{pmatrix}\gamma&0\\0&0\end{pmatrix},$$
+            $$\rho'=\tfrac12\begin{pmatrix}1+\gamma&\sqrt{1-\gamma}\\\sqrt{1-\gamma}&1-\gamma\end{pmatrix}.$$</p>
+            <p><strong>Step 4: fidelity.</strong> $F=\braket{+|\rho'|+}=\tfrac12\left(\rho'_{00}+\rho'_{11}+2\rho'_{01}\right)=\tfrac12\left(1+\sqrt{1-\gamma}\right)=\tfrac12\left(1+e^{-0.25}\right)\approx0.889.$</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why $\gamma=1-e^{-t/T_1}$?</em> Energy relaxation is a memoryless decay, so the surviving excited population falls as $e^{-t/T_1}$ and the decayed fraction is its complement.</p>
+              <p><em>Why use both Kraus operators?</em> $K_0$ is the "no jump" branch, which both shrinks the $\ket{1}$ amplitude and, for superpositions, changes the relative weights; $K_1$ is the "jump" branch that deposits population in $\ket{0}$. Dropping $K_1$ would not preserve the trace.</p>
+              <p><em>Why does the coherence decay more slowly than the population?</em> The off-diagonal element scales by $\sqrt{1-\gamma}=e^{-t/2T_1}$, so amplitude damping alone gives $T_2=2T_1$. Any extra pure dephasing makes $T_2<2T_1$, which is why measured $T_2$ values lie below $2T_1$.</p>
+              <p><em>Why is fidelity the half-sum?</em> $\braket{+|\rho'|+}$ adds both diagonal entries and twice the real off-diagonal entry because $\ket{+}$ has equal weight on both basis states.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" aria-labelledby="p3-h">
+        <h3 id="p3-h">Problem 3: Readout error and its inversion</h3>
+        <p>A Bell state is measured on two qubits that each suffer a symmetric readout flip with probability $\epsilon=0.03$, independently. (a) Find the measured distribution over $(00,01,10,11)$. (b) Find the Hellinger fidelity with the ideal distribution. (c) Show how inverting the confusion matrix recovers the ideal distribution.</p>
+        <details class="solution">
+          <summary>Show step-by-step solution</summary>
+          <div class="solution-body">
+            <p><strong>Step 1: confusion matrices.</strong> Per qubit, $a=\begin{pmatrix}1-\epsilon&\epsilon\\\epsilon&1-\epsilon\end{pmatrix}$, so for two qubits $A=a\otimes a$. The ideal distribution is $p=(\tfrac12,0,0,\tfrac12)^T$.</p>
+            <p><strong>Step 2 (a): apply $A$.</strong> Only the columns for $00$ and $11$ contribute:
+            $$P(00)=\tfrac12\left[(1-\epsilon)^2+\epsilon^2\right]=\tfrac12(0.9409+0.0009)=0.4709,\qquad P(01)=P(10)=\epsilon(1-\epsilon)=0.0291.$$
+            By symmetry $P(11)=0.4709$. The total is $2(0.4709)+2(0.0291)=1$.</p>
+            <p><strong>Step 3 (b): Hellinger fidelity.</strong> Only $00$ and $11$ overlap with the ideal distribution:
+            $$F_H=\Big(2\sqrt{0.4709\times0.5}\Big)^2=4\times0.4709\times0.5=0.9418.$$</p>
+            <p><strong>Step 4 (c): invert.</strong> For one qubit, $\det a=(1-\epsilon)^2-\epsilon^2=1-2\epsilon=0.94$, so
+            $$a^{-1}=\frac{1}{1-2\epsilon}\begin{pmatrix}1-\epsilon&-\epsilon\\-\epsilon&1-\epsilon\end{pmatrix},\qquad A^{-1}=a^{-1}\otimes a^{-1}.$$
+            Since $p_{\text{meas}}=Ap$, we get $A^{-1}p_{\text{meas}}=A^{-1}Ap=p=(\tfrac12,0,0,\tfrac12)^T$ exactly.</p>
+            <p><strong>Step 5: cost.</strong> The largest singular value of $a^{-1}$ is $1/(1-2\epsilon)\approx1.064$, so for two qubits shot noise can grow by up to $1.064^2\approx1.13$.</p>
+            <div class="deep-dive">
+              <h4>Deep-dive explanation</h4>
+              <p><em>Why a Kronecker product?</em> If each qubit's readout flips independently, the joint probability factorises, and factorised linear maps on a joint distribution are Kronecker products. Correlated readout errors (crosstalk during measurement) break this and need a full $4\times4$ calibration.</p>
+              <p><em>Why only columns 00 and 11?</em> The ideal state has no weight on 01 or 10, so those columns multiply zero.</p>
+              <p><em>Why is inversion exact here but not in practice?</em> In the problem the same $A$ generates and corrects the data. In an experiment $A$ is itself estimated from finite calibration shots, and the measured distribution carries shot noise, so the inverse can return slightly negative "probabilities". Software typically clips and renormalises, or solves a constrained least-squares problem.</p>
+              <p><em>Why does this matter at scale?</em> The amplification $1/(1-2\epsilon)^n$ grows exponentially with the number of measured qubits, so full inversion is practical only for modest $n$. Larger systems use tensor-product or other structured approximations.</p>
+              <p><em>What readout correction cannot fix.</em> It removes only measurement errors. Gate errors accumulated before measurement remain, which is the point of the Section 5 challenge.</p>
+            </div>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =====================================================  4  -->
+    <section id="s4" aria-labelledby="s4-h">
+      <h2 id="s4-h"><span class="sec-num">4</span>Programming lab</h2>
+      <p>Labs 4.1 to 4.3 run on your own computer. Lab 4.4 imports the workflow function from Lab 4.3 and runs it on a cloud device, so save Lab 4.3 as <code>lab_4_3_runtime_rehearsal.py</code>.</p>
+
+      <!-- ---------- 4.1 ---------- -->
+      <h3>4.1 Aer simulation methods: memory scaling and timing</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_1_aer_methods.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.1: how simulation method decides what is feasible
+# Requires: qiskit, qiskit-aer, numpy, matplotlib
+# ---------------------------------------------------------------------
+import time
+import matplotlib.pyplot as plt
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+
+
+# 1) Memory estimates (double precision: 16 bytes per complex amplitude)
+def statevector_gib(n, bytes_per_amplitude=16):
+    return 2 ** n * bytes_per_amplitude / 2 ** 30
+
+
+def density_matrix_gib(n, bytes_per_amplitude=16):
+    return 4 ** n * bytes_per_amplitude / 2 ** 30
+
+
+print(f"{'n':&gt;3} {'statevector (GiB)':&gt;20} {'density matrix (GiB)':&gt;24}")
+for n in (10, 15, 20, 25, 30):
+    print(f"{n:3d} {statevector_gib(n):20,.6f} {density_matrix_gib(n):24,.4f}")
+
+
+# 2) A GHZ circuit: Clifford, and entangled only across a chain
+def ghz_circuit(n):
+    qc = QuantumCircuit(n)
+    qc.h(0)
+    for k in range(n - 1):
+        qc.cx(k, k + 1)
+    qc.measure_all()
+    return qc
+
+
+def time_run(method, n, shots=1024, seed=7):
+    backend = AerSimulator(method=method)
+    isa = transpile(ghz_circuit(n), backend, optimization_level=0)
+    start = time.perf_counter()
+    counts = backend.run(isa, shots=shots, seed_simulator=seed).result().get_counts()
+    return time.perf_counter() - start, counts
+
+
+# 3) Timing sweep: each method gets sizes it can handle
+sizes = {
+    "statevector": [10, 14, 18, 22, 24],
+    "matrix_product_state": [10, 20, 40, 80, 100],
+    "stabilizer": [10, 20, 40, 80, 100],
+}
+timings = {}
+for method, sizes_for_method in sizes.items():
+    time_run(method, 4)                              # warm-up call, result discarded
+    timings[method] = []
+    for n in sizes_for_method:
+        elapsed, counts = time_run(method, n)
+        timings[method].append((n, elapsed))
+        expected = {"0" * n, "1" * n}
+        assert set(counts) == expected, f"unexpected outcomes for {method}, n={n}"
+        print(f"{method:&lt;22} n={n:3d}  {elapsed * 1e3:10.2f} ms  distinct outcomes={len(counts)}")
+
+# 4) Visualisation
+fig, ax = plt.subplots(figsize=(7, 4))
+for method, points in timings.items():
+    ax.plot([p[0] for p in points], [p[1] * 1e3 for p in points], "o-", label=method)
+ax.set_yscale("log")
+ax.set_xlabel("number of qubits n")
+ax.set_ylabel("run time (ms, log scale)")
+ax.set_title("GHZ-n sampling time by Aer method")
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>statevector_gib / density_matrix_gib</dt><dd>Implement $16\cdot2^n$ and $16\cdot4^n$ bytes and convert to GiB by dividing by $2^{30}$. The <code>bytes_per_amplitude</code> argument lets you model single precision with 8.</dd></div>
+          <div class="row"><dt>{value:20,.6f}</dt><dd>An f-string format spec: width 20, thousands separators, six decimals. It keeps the table readable from 0.00002 to billions of GiB.</dd></div>
+          <div class="row"><dt>ghz_circuit(n)</dt><dd>Builds the chain-form GHZ circuit with a final <code>measure_all()</code>. It uses only $H$ and CNOT, so it is a Clifford circuit, and its entanglement across any cut is a single ebit, so the MPS bond dimension stays at 2.</dd></div>
+          <div class="row"><dt>AerSimulator(method=method)</dt><dd>Selects the simulation algorithm. Valid values include <code>"statevector"</code>, <code>"density_matrix"</code>, <code>"stabilizer"</code>, <code>"matrix_product_state"</code> and <code>"automatic"</code>.</dd></div>
+          <div class="row"><dt>transpile(..., backend, optimization_level=0)</dt><dd>Rewrites the circuit into instructions the chosen method supports, without optimising. Level 0 keeps the circuit as written so the comparison is fair.</dd></div>
+          <div class="row"><dt>backend.run(isa, shots=shots, seed_simulator=seed)</dt><dd>Executes the circuit. <code>seed_simulator</code> fixes the sampling so reruns agree. <code>result().get_counts()</code> returns the histogram.</dd></div>
+          <div class="row"><dt>time_run(method, 4) warm-up</dt><dd>The first call pays initialisation costs. Discarding it keeps those costs out of the smallest-$n$ timing.</dd></div>
+          <div class="row"><dt>assert set(counts) == expected</dt><dd>Checks correctness before reporting speed: an ideal GHZ circuit can only return all zeros or all ones. A fast wrong answer is worthless.</dd></div>
+          <div class="row"><dt>ax.set_yscale("log")</dt><dd>Statevector time grows roughly exponentially with $n$ while stabilizer and MPS stay nearly flat, so a log axis shows both on one plot. Note that the statevector curve stops at 24 qubits by design.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.2 ---------- -->
+      <h3>4.2 Building noise models and testing them against analytic results</h3>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_2_noise_models.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.2: Aer noise models for a Bell circuit
+# Part A: exact density-matrix fidelity versus the analytic prediction
+# Part B: a composite "realistic" model sampled with finite shots
+# ---------------------------------------------------------------------
+import numpy as np
+import matplotlib.pyplot as plt
+from qiskit import QuantumCircuit, transpile
+from qiskit.quantum_info import DensityMatrix, Statevector, state_fidelity
+from qiskit_aer import AerSimulator
+from qiskit_aer.library import SaveDensityMatrix
+from qiskit_aer.noise import (NoiseModel, ReadoutError,
+                              depolarizing_error, thermal_relaxation_error)
+
+BASIS = ["rz", "sx", "x", "cx"]
+target = Statevector([1 / np.sqrt(2), 0, 0, 1 / np.sqrt(2)])
+
+bell = QuantumCircuit(2)
+bell.h(0)
+bell.cx(0, 1)
+isa = transpile(bell, basis_gates=BASIS, optimization_level=1, seed_transpiler=3)
+print("compiled gates:", dict(isa.count_ops()))          # exactly one cx
+
+# ---------------- Part A: depolarising error on the CNOT only ----------------
+exact = isa.copy()
+exact.append(SaveDensityMatrix(2, label="rho"), [0, 1])  # ask the simulator to return rho
+
+lambdas = np.linspace(0.0, 0.2, 11)
+fidelity = []
+for lam in lambdas:
+    model = NoiseModel(basis_gates=BASIS)
+    if lam &gt; 0:
+        model.add_all_qubit_quantum_error(depolarizing_error(lam, 2), ["cx"])
+    sim = AerSimulator(method="density_matrix", noise_model=model)
+    saved = sim.run(exact, shots=1).result().data(0)["rho"]
+    fidelity.append(state_fidelity(DensityMatrix(saved), target))
+
+analytic = 1 - 0.75 * lambdas        # F = (1 - lam) + lam / 4 for rho = (1-lam)|Phi+&gt;&lt;Phi+| + lam I/4
+print(f"{'lambda':&gt;7} {'F simulated':&gt;12} {'1 - 3 lam / 4':&gt;14}")
+for lam, f, a in zip(lambdas, fidelity, analytic):
+    print(f"{lam:7.3f} {f:12.6f} {a:14.6f}")
+
+# ---------------- Part B: composite noise model, finite shots ----------------
+T1, T2 = 110e3, 90e3                 # relaxation and dephasing times in ns
+t_1q, t_cx = 36.0, 300.0             # gate durations in ns
+
+err_1q = thermal_relaxation_error(T1, T2, t_1q).compose(depolarizing_error(5e-4, 1))
+relax_cx = thermal_relaxation_error(T1, T2, t_cx)
+err_cx = relax_cx.expand(relax_cx).compose(depolarizing_error(8e-3, 2))
+readout = ReadoutError([[0.97, 0.03],     # row = prepared state, column = measured state
+                        [0.04, 0.96]])
+
+noise = NoiseModel(basis_gates=BASIS)
+noise.add_all_qubit_quantum_error(err_1q, ["sx", "x"])
+noise.add_all_qubit_quantum_error(err_cx, ["cx"])
+noise.add_all_qubit_readout_error(readout)
+
+measured = isa.copy()
+measured.measure_all()
+shots = 8192
+noisy_counts = AerSimulator(noise_model=noise).run(
+    measured, shots=shots, seed_simulator=11).result().get_counts()
+
+labels = ["00", "01", "10", "11"]
+ideal_p = {"00": 0.5, "01": 0.0, "10": 0.0, "11": 0.5}
+noisy_p = {k: noisy_counts.get(k, 0) / shots for k in labels}
+h_fid = sum(np.sqrt(ideal_p[k] * noisy_p[k]) for k in labels) ** 2
+print("noisy probabilities:", noisy_p)
+print("Hellinger fidelity with ideal Bell distribution:", round(h_fid, 4))
+
+# ---------------- Visualisation ----------------
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+axes[0].plot(lambdas, fidelity, "o", color="#b01c1c", label="density-matrix simulation")
+axes[0].plot(lambdas, analytic, "-", color="#3a48c8", label="analytic 1 - 3λ/4")
+axes[0].set_xlabel("depolarising parameter λ on the CNOT")
+axes[0].set_ylabel("fidelity with |Phi+&gt;")
+axes[0].legend()
+x = np.arange(len(labels))
+axes[1].bar(x - 0.2, [ideal_p[k] for k in labels], width=0.4, label="ideal", color="#94a3b8")
+axes[1].bar(x + 0.2, [noisy_p[k] for k in labels], width=0.4, label="noisy model", color="#3a48c8")
+axes[1].set_xticks(x)
+axes[1].set_xticklabels(labels)
+axes[1].set_ylabel("probability")
+axes[1].legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>transpile(bell, basis_gates=BASIS, ...)</dt><dd>Rewrites the Hadamard as <code>rz</code> and <code>sx</code> gates and keeps one <code>cx</code>. Noise in Aer attaches to <em>gate names</em>, so the circuit must use the same names as the noise model.</dd></div>
+          <div class="row"><dt>SaveDensityMatrix(2, label="rho")</dt><dd>A simulator instruction that stores the final density matrix on 2 qubits under the key <code>"rho"</code>. We append it to the compiled circuit so transpilation cannot disturb it.</dd></div>
+          <div class="row"><dt>NoiseModel(basis_gates=BASIS)</dt><dd>An empty noise model declaring which gates are native. Errors are then registered against gate names.</dd></div>
+          <div class="row"><dt>depolarizing_error(lam, 2)</dt><dd>A two-qubit channel $\rho\to(1-\lambda)\rho+\lambda I/4$. Remember the convention warning in Section 1.</dd></div>
+          <div class="row"><dt>add_all_qubit_quantum_error(error, ["cx"])</dt><dd>Applies the error after every <code>cx</code> on any pair of qubits.</dd></div>
+          <div class="row"><dt>AerSimulator(method="density_matrix", ...)</dt><dd>Evolves $\rho$ exactly through the channels, with no sampling noise, so the result can be compared with a formula to many digits.</dd></div>
+          <div class="row"><dt>.result().data(0)["rho"]</dt><dd>Reads the saved object from the first circuit's result. Wrapping it with <code>DensityMatrix(...)</code> guarantees a quantum-info object whatever form it is returned in.</dd></div>
+          <div class="row"><dt>state_fidelity(rho, target)</dt><dd>For a mixed state and a pure target this equals $\braket{\Phi^+|\rho|\Phi^+}$.</dd></div>
+          <div class="row"><dt>analytic = 1 - 0.75 * lambdas</dt><dd>With one noisy CNOT, $\rho=(1-\lambda)\ket{\Phi^+}\!\bra{\Phi^+}+\lambda I/4$, so $F=(1-\lambda)+\lambda/4=1-\tfrac34\lambda$. The simulated points should lie on this line to numerical precision.</dd></div>
+          <div class="row"><dt>thermal_relaxation_error(T1, T2, t)</dt><dd>Builds the amplitude-damping plus dephasing channel for a gate of duration <code>t</code>. All three times must use the same unit (nanoseconds here), and $T_2\le2T_1$ is required.</dd></div>
+          <div class="row"><dt>.expand(...) and .compose(...)</dt><dd><code>expand</code> forms the two-qubit channel from two single-qubit ones (relaxation on both qubits). <code>compose</code> chains two channels on the same qubits, here relaxation followed by depolarisation.</dd></div>
+          <div class="row"><dt>ReadoutError([[0.97, 0.03], [0.04, 0.96]])</dt><dd>Each row is a prepared state and each column a measured outcome, so a prepared $\ket{1}$ is misread as 0 with probability 0.04. Asymmetry is realistic because relaxation during readout favours reading 0.</dd></div>
+          <div class="row"><dt>measured.measure_all()</dt><dd>Adds measurements after compilation. Measurement noise comes from the readout error, not from a gate.</dd></div>
+          <div class="row"><dt>h_fid = sum(...) ** 2</dt><dd>The Hellinger fidelity from Module 01 over all four outcomes.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.3 ---------- -->
+      <h3>4.3 Rehearsing a cloud job locally with Runtime primitives</h3>
+      <p>Qiskit Runtime has a local testing mode: give a primitive an Aer simulator or a fake device instead of a cloud backend and the same code runs on your machine. We write one function that takes <em>any</em> backend, so Lab 4.4 only changes where it runs.</p>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_3_runtime_rehearsal.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.3: one workflow function, any backend (local rehearsal here)
+# Requires: qiskit, qiskit-aer, qiskit-ibm-runtime
+# ---------------------------------------------------------------------
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import SparsePauliOp
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+from qiskit_aer import AerSimulator
+from qiskit_ibm_runtime import EstimatorV2, SamplerV2
+from qiskit_ibm_runtime.fake_provider import FakeManilaV2
+
+
+def hellinger_fidelity(p, q):
+    keys = set(p) | set(q)
+    return sum(np.sqrt(p.get(k, 0.0) * q.get(k, 0.0)) for k in keys) ** 2
+
+
+def ghz(n, measure):
+    qc = QuantumCircuit(n)
+    qc.h(0)
+    for k in range(n - 1):
+        qc.cx(k, k + 1)
+    if measure:
+        qc.measure_all()
+    return qc
+
+
+def run_ghz_workflow(backend, n=3, shots=4096, seed=5):
+    """Compile for `backend`, then sample bitstrings and estimate two observables."""
+    pm = generate_preset_pass_manager(backend=backend, optimization_level=1,
+                                      seed_transpiler=seed)
+
+    # ---- Sampler: bitstring statistics ----
+    isa_sample = pm.run(ghz(n, measure=True))
+    sampler = SamplerV2(mode=backend)
+    sampler.options.default_shots = shots
+    counts = sampler.run([isa_sample]).result()[0].data.meas.get_counts()
+    probs = {bits: c / shots for bits, c in counts.items()}
+    ideal = {"0" * n: 0.5, "1" * n: 0.5}
+
+    # ---- Estimator: expectation values (both equal +1 for an ideal GHZ state) ----
+    isa_est = pm.run(ghz(n, measure=False))
+    observables = [SparsePauliOp("Z" * 2 + "I" * (n - 2)),    # Z on qubits 1 and 2
+                   SparsePauliOp("X" * n)]                    # X on every qubit
+    isa_obs = [obs.apply_layout(isa_est.layout) for obs in observables]
+    estimator = EstimatorV2(mode=backend)
+    pub_result = estimator.run([(isa_est, isa_obs)], precision=0.02).result()[0]
+
+    return {
+        "cx_count": isa_sample.count_ops().get("cx", 0),
+        "depth": isa_sample.depth(),
+        "hellinger": hellinger_fidelity(probs, ideal),
+        "evs": np.asarray(pub_result.data.evs),
+        "stds": np.asarray(pub_result.data.stds),
+    }
+
+
+if __name__ == "__main__":
+    backends = {
+        "ideal Aer": AerSimulator(),
+        "FakeManilaV2 snapshot": AerSimulator.from_backend(FakeManilaV2()),
+    }
+    for label, backend in backends.items():
+        r = run_ghz_workflow(backend)
+        print(f"{label:&lt;24} cx={r['cx_count']} depth={r['depth']:2d} "
+              f"F_H={r['hellinger']:.4f}  &lt;ZZI&gt;={r['evs'][0]:.3f}±{r['stds'][0]:.3f}  "
+              f"&lt;XXX&gt;={r['evs'][1]:.3f}±{r['stds'][1]:.3f}")
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>run_ghz_workflow(backend, ...)</dt><dd>Takes a backend object and uses nothing else that is device-specific. This is what makes "change only the backend name" possible when you go to the cloud.</dd></div>
+          <div class="row"><dt>generate_preset_pass_manager(backend=backend, ...)</dt><dd>Builds the compiler from the backend's <em>target</em>: native gates and connectivity. The output is an ISA circuit, which hardware requires.</dd></div>
+          <div class="row"><dt>SamplerV2(mode=backend)</dt><dd>The Runtime sampler. When <code>backend</code> is an Aer simulator or a fake device it runs locally; when it is an IBM backend it submits a cloud job.</dd></div>
+          <div class="row"><dt>sampler.options.default_shots = shots</dt><dd>Sets the number of shots for every circuit that does not specify its own.</dd></div>
+          <div class="row"><dt>sampler.run([isa_sample]).result()[0].data.meas.get_counts()</dt><dd>Submits a list of one PUB and waits for the result. The first element holds <code>data.meas</code>, the bits of the <code>meas</code> register created by <code>measure_all()</code>.</dd></div>
+          <div class="row"><dt>SparsePauliOp("ZZI") and ("XXX")</dt><dd>Pauli strings are written with the <em>rightmost</em> character acting on qubit 0, so <code>"ZZI"</code> acts with Z on qubits 1 and 2. In a GHZ state both observables have expectation +1.</dd></div>
+          <div class="row"><dt>obs.apply_layout(isa_est.layout)</dt><dd>Compilation may move logical qubits to different physical ones. Observables must be re-expressed on the physical qubits, and <code>apply_layout</code> uses the layout recorded by the compiler.</dd></div>
+          <div class="row"><dt>estimator.run([(isa_est, isa_obs)], precision=0.02)</dt><dd>One PUB pairing a circuit with a list of observables. <code>precision</code> is the target standard error on each expectation value, from which the primitive chooses its shot count.</dd></div>
+          <div class="row"><dt>pub_result.data.evs and .stds</dt><dd>Arrays of estimated expectation values and their standard errors, one entry per observable.</dd></div>
+          <div class="row"><dt>AerSimulator.from_backend(FakeManilaV2())</dt><dd>Builds an Aer simulator whose noise model and connectivity are copied from a stored snapshot of a real five-qubit device. Expect the noisy run to return fidelities and expectation values below those of the ideal run. (If your installed version no longer ships this fake device, use another class from <code>qiskit_ibm_runtime.fake_provider</code>.)</dd></div>
+          <div class="row"><dt>if __name__ == "__main__":</dt><dd>Lets Lab 4.4 import <code>run_ghz_workflow</code> without re-running the demo.</dd></div>
+        </dl>
+      </div>
+
+      <!-- ---------- 4.4 ---------- -->
+      <h3>4.4 Submitting to a cloud quantum processor</h3>
+      <p>This script needs an IBM Quantum Platform account and API key. Do not run it with the key written inside the file.</p>
+
+      <figure class="codeblock">
+        <figcaption><span>lab_4_4_cloud_submit.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+# ---------------------------------------------------------------------
+# Lab 4.4: run the same workflow on a real IBM quantum processor
+# Requires: qiskit-ibm-runtime and a saved IBM Quantum Platform account
+# ---------------------------------------------------------------------
+import os
+import time
+from qiskit import QuantumCircuit
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+from qiskit_ibm_runtime import Batch, QiskitRuntimeService, SamplerV2
+
+from lab_4_3_runtime_rehearsal import run_ghz_workflow
+
+# 1) One-time credential setup: read the key from the environment, never hard-code it.
+#    Run this once, then comment it out; the credentials are stored on disk.
+# QiskitRuntimeService.save_account(
+#     channel="ibm_quantum_platform",
+#     token=os.environ["IBM_QUANTUM_API_KEY"],
+#     overwrite=True,
+#     set_as_default=True,
+# )
+
+service = QiskitRuntimeService()                       # loads the saved account
+
+# 2) Choose a backend: operational real devices with enough qubits, shortest queue first
+backend = service.least_busy(operational=True, simulator=False, min_num_qubits=5)
+print("backend:", backend.name, "| qubits:", backend.num_qubits,
+      "| pending jobs:", backend.status().pending_jobs)
+
+# 3) Single job: the same workflow function as the local rehearsal
+cloud = run_ghz_workflow(backend, n=3, shots=4096)
+print("cloud   :", {k: cloud[k] for k in ("cx_count", "depth", "hellinger")})
+print("cloud evs:", cloud["evs"], "+/-", cloud["stds"])
+
+# 4) Explicit job control for sampling, with error suppression switched on
+def ghz_measured(n):
+    qc = QuantumCircuit(n)
+    qc.h(0)
+    for k in range(n - 1):
+        qc.cx(k, k + 1)
+    qc.measure_all()
+    return qc
+
+pm = generate_preset_pass_manager(backend=backend, optimization_level=3)
+isa = pm.run(ghz_measured(4))
+print("ISA depth:", isa.depth(), "| two-qubit gates:", isa.num_nonlocal_gates())
+
+sampler = SamplerV2(mode=backend)
+sampler.options.default_shots = 4096
+sampler.options.dynamical_decoupling.enable = True          # suppress dephasing on idle qubits
+sampler.options.dynamical_decoupling.sequence_type = "XpXm"
+sampler.options.twirling.enable_gates = True                # randomise coherent gate errors
+
+job = sampler.run([isa])
+job_id = job.job_id()
+print("submitted job:", job_id)            # keep this: you can retrieve the job later
+
+while not job.in_final_state():            # poll politely instead of blocking blindly
+    print("status:", job.status())
+    time.sleep(30)
+
+counts = job.result()[0].data.meas.get_counts()
+print("final status:", job.status())
+print("top outcomes:", sorted(counts.items(), key=lambda kv: -kv[1])[:4])
+print("quantum time used (s):", job.usage())
+
+# 5) Batch mode: several independent circuits grouped together
+jobs = []
+with Batch(backend=backend) as batch:
+    batch_sampler = SamplerV2(mode=batch)
+    batch_sampler.options.default_shots = 2048
+    for n in (2, 3, 4):
+        jobs.append(batch_sampler.run([pm.run(ghz_measured(n))]))
+for n, j in zip((2, 3, 4), jobs):
+    print(f"GHZ-{n}:", j.result()[0].data.meas.get_counts())
+
+# 6) Retrieve an earlier job by ID, in a later session
+retrieved = service.job(job_id)
+print("retrieved status:", retrieved.status())
+</code></pre>
+      </figure>
+
+      <div class="breakdown">
+        <h4>Line-by-line code breakdown</h4>
+        <dl>
+          <div class="row"><dt>save_account(channel="ibm_quantum_platform", ...)</dt><dd>Stores your credentials on disk once. <code>"ibm_quantum_platform"</code> and <code>"ibm_cloud"</code> refer to the same channel in current documentation. Reading the token from <code>os.environ</code> keeps it out of the file. Depending on your account you may also need to pass an <code>instance</code> value, which is shown on your platform dashboard.</dd></div>
+          <div class="row"><dt>QiskitRuntimeService()</dt><dd>Creates the service client from the saved account. All backend queries go through it.</dd></div>
+          <div class="row"><dt>service.least_busy(operational=True, simulator=False, min_num_qubits=5)</dt><dd>Filters devices by status and size and returns the one with the fewest pending jobs. Queue length is not run time, but it is a good first guide.</dd></div>
+          <div class="row"><dt>backend.status().pending_jobs</dt><dd>Reads the live queue length before you commit to a device.</dd></div>
+          <div class="row"><dt>run_ghz_workflow(backend, ...)</dt><dd>The same function as in the rehearsal. Only the backend object has changed, which is the whole point of local testing mode.</dd></div>
+          <div class="row"><dt>generate_preset_pass_manager(backend=backend, optimization_level=3)</dt><dd>Compiles with the strongest optimisation. Hardware time is expensive, and level 3 often lowers two-qubit gate count and depth at the cost of compile time on your machine.</dd></div>
+          <div class="row"><dt>isa.num_nonlocal_gates()</dt><dd>Counts gates that act on two or more qubits, the quantity that dominates the error budget (Section 2.4).</dd></div>
+          <div class="row"><dt>sampler.options.dynamical_decoupling.enable</dt><dd>Turns on dynamical decoupling, inserting pulse sequences on idle qubits. <code>"XpXm"</code> selects one standard pulse sequence.</dd></div>
+          <div class="row"><dt>sampler.options.twirling.enable_gates</dt><dd>Applies Pauli twirling around two-qubit gates, converting coherent errors into stochastic ones.</dd></div>
+          <div class="row"><dt>job.job_id(), job.in_final_state(), job.status()</dt><dd>The job ID is your handle on the work. <code>in_final_state()</code> becomes true once the job is done, cancelled or failed. Polling with a sleep avoids tying up a core and spamming the service.</dd></div>
+          <div class="row"><dt>job.result()</dt><dd>Blocks until results are ready. After a final state it returns immediately.</dd></div>
+          <div class="row"><dt>job.usage()</dt><dd>Reports the quantum time the job consumed, which counts against your plan's allowance.</dd></div>
+          <div class="row"><dt>with Batch(backend=backend) as batch</dt><dd>Groups independent jobs so they can be scheduled together. Pass the batch as the <code>mode</code> of the primitive. Session mode, which reserves the device for dependent iterations, is not available on the Open Plan according to IBM's documentation.</dd></div>
+          <div class="row"><dt>service.job(job_id)</dt><dd>Fetches a previously submitted job, so a long-running experiment survives closing your laptop.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- =====================================================  5  -->
+    <section id="s5" aria-labelledby="s5-h">
+      <h2 id="s5-h"><span class="sec-num">5</span>Interactive coding challenge</h2>
+
+      <div class="exercise">
+        <h3 style="margin-top:0">Challenge: calibrate and correct readout error</h3>
+        <p>Using Qiskit and Aer, build a noisy two-qubit backend, calibrate its readout, and measure how much a Bell-state experiment improves after correction.</p>
+        <ol>
+          <li>Create a noise model (basis gates <code>["rz","sx","x","cx"]</code>) with an independent symmetric readout error $\epsilon=0.04$ on every qubit, and a depolarising error with $\lambda=0.02$ on every <code>cx</code>.</li>
+          <li>Write <code>calibration_matrix(backend, n, shots, seed)</code> that prepares each of the $2^n$ computational basis states with <code>x</code> gates, measures it, and returns a matrix $A$ with $A_{ij}=P(\text{read } i\mid\text{prepared } j)$. Use integer values of bitstrings so that qubit 0 is the least significant bit, as in Qiskit.</li>
+          <li>Run a Bell circuit on the same backend, convert its counts to a probability vector, and write <code>mitigate(A, p)</code> that solves $Ap_{\text{true}}=p_{\text{meas}}$, clips negative entries to zero and renormalises.</li>
+          <li>Report the Hellinger fidelity with the ideal Bell distribution before and after correction.</li>
+          <li>Repeat with $\lambda=0$ as a control. Predict first: what raw fidelity should you see when <em>only</em> readout error is present, and what should correction give?</li>
+        </ol>
+
+        <button type="button" class="btn secondary" id="reveal-btn" aria-expanded="false" aria-controls="reveal-panel">Reveal solution &amp; walkthrough</button>
+
+        <div id="reveal-panel" hidden>
+          <figure class="codeblock">
+            <figcaption><span>challenge_solution.py</span><button type="button" class="copy">Copy</button></figcaption>
+<pre><code>
+import numpy as np
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, ReadoutError, depolarizing_error
+
+BASIS = ["rz", "sx", "x", "cx"]
+
+
+def build_backend(eps=0.04, cx_lambda=0.02):
+    model = NoiseModel(basis_gates=BASIS)
+    model.add_all_qubit_readout_error(ReadoutError([[1 - eps, eps], [eps, 1 - eps]]))
+    if cx_lambda &gt; 0:
+        model.add_all_qubit_quantum_error(depolarizing_error(cx_lambda, 2), ["cx"])
+    return AerSimulator(noise_model=model)
+
+
+def calibration_matrix(backend, n, shots=20000, seed=100):
+    dim = 2 ** n
+    A = np.zeros((dim, dim))
+    for prepared in range(dim):
+        qc = QuantumCircuit(n)
+        for q in range(n):
+            if (prepared &gt;&gt; q) &amp; 1:          # bit q of the integer controls qubit q
+                qc.x(q)
+        qc.measure_all()
+        isa = transpile(qc, basis_gates=BASIS, optimization_level=0)
+        counts = backend.run(isa, shots=shots, seed_simulator=seed + prepared).result().get_counts()
+        for bits, c in counts.items():
+            A[int(bits, 2), prepared] = c / shots        # column = prepared state
+    return A
+
+
+def counts_to_vector(counts, n):
+    total = sum(counts.values())
+    p = np.zeros(2 ** n)
+    for bits, c in counts.items():
+        p[int(bits, 2)] = c / total
+    return p
+
+
+def mitigate(A, p_meas):
+    p = np.linalg.solve(A, p_meas)
+    p = np.clip(p, 0.0, None)                 # inversion can give small negative values
+    return p / p.sum()
+
+
+def hellinger(p, q):
+    return float(np.sum(np.sqrt(p * q)) ** 2)
+
+
+def run_experiment(cx_lambda, eps=0.04, shots=20000, seed=7):
+    backend = build_backend(eps, cx_lambda)
+    A = calibration_matrix(backend, 2, shots=shots)
+
+    bell = QuantumCircuit(2)
+    bell.h(0)
+    bell.cx(0, 1)
+    bell.measure_all()
+    isa = transpile(bell, basis_gates=BASIS, optimization_level=1, seed_transpiler=3)
+    counts = backend.run(isa, shots=shots, seed_simulator=seed).result().get_counts()
+
+    ideal = np.array([0.5, 0.0, 0.0, 0.5])    # order: 00, 01, 10, 11
+    raw = counts_to_vector(counts, 2)
+    fixed = mitigate(A, raw)
+    return hellinger(raw, ideal), hellinger(fixed, ideal), np.linalg.cond(A)
+
+
+for lam in (0.02, 0.0):
+    raw_f, fixed_f, cond = run_experiment(lam)
+    print(f"cx lambda = {lam:4.2f}: raw F_H = {raw_f:.4f}   mitigated F_H = {fixed_f:.4f}   cond(A) = {cond:.3f}")
+</code></pre>
+          </figure>
+
+          <div class="breakdown">
+            <h4>Conceptual walkthrough</h4>
+            <dl>
+              <div class="row"><dt>Prediction for $\lambda=0$</dt><dd>With only readout error, the measured distribution is exactly $A p_{\text{true}}$. For $\epsilon=0.04$, $P(00)=P(11)=\tfrac12(0.96^2+0.04^2)=0.4616$, so $F_H=4\times0.4616\times0.5=0.9232$. After inversion the fidelity should rise to within shot noise (about $10^{-5}$) of 1.</dd></div>
+              <div class="row"><dt>Result for $\lambda=0.02$</dt><dd>Correction still helps, but the corrected fidelity stays below 1 because the depolarised CNOT puts weight on 01 and 10 <em>before</em> measurement. A confusion matrix cannot undo gate errors, only measurement errors. This is the key distinction between mitigating readout and mitigating the circuit.</dd></div>
+              <div class="row"><dt>Column convention</dt><dd>Column $j$ is the prepared state and row $i$ the measured one, so each column sums to 1 and <code>A @ p_true = p_meas</code>. Mixing up rows and columns gives a transposed matrix, and the correction goes subtly wrong when errors are asymmetric.</dd></div>
+              <div class="row"><dt>Bit ordering</dt><dd>Qiskit bitstrings put qubit 0 on the right, and <code>int(bits, 2)</code> makes that the least significant bit. The preparation loop uses the same rule, <code>(prepared &gt;&gt; q) &amp; 1</code>, so calibration and experiment are consistent. A mismatch between the two would silently produce wrong corrections.</dd></div>
+              <div class="row"><dt>Why clip and renormalise</dt><dd>Calibration and experimental counts both carry shot noise, so $A^{-1}p_{\text{meas}}$ can have slightly negative entries. Clipping is simple and adequate here. Constrained least squares is the more principled alternative.</dd></div>
+              <div class="row"><dt>cond(A)</dt><dd>The condition number measures how much the inversion amplifies noise. It grows quickly with qubit number, which is why full-matrix calibration is limited to a few qubits.</dd></div>
+              <div class="row"><dt>Cloud version</dt><dd>On hardware, the same calibration can be run as a batch of $2^n$ circuits. Readout drifts over hours, so recalibrate close in time to the experiment.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================  6  -->
+    <section id="s6" aria-labelledby="s6-h">
+      <h2 id="s6-h"><span class="sec-num">6</span>Interactive knowledge check</h2>
+      <p>Choose one option for each question and press <strong>Check answer</strong>. You can change your choice and check again.</p>
+      <div id="quiz"></div>
+      <p id="score" aria-live="polite">Correct so far: 0 of 4</p>
+    </section>
+
+    <footer class="page-foot">
+      <p>QT-03 &amp; 04: Quantum Programming and Technologies Lab, Module 02. Code targets Qiskit 2.x, qiskit-aer and the Qiskit Runtime V2 primitives. Cloud plans, device names and limits change, so check IBM's current documentation before a live session.</p>
+    </footer>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------
+     Minimal Python syntax highlighter (no external dependency)
+  ------------------------------------------------------------ */
+  var KEYWORDS = new Set(['and','as','assert','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','None','True','False']);
+  var BUILTINS = new Set(['print','range','len','dict','zip','enumerate','sum','max','min','abs','float','int','str','list','set','sorted','format','tuple','ValueError']);
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightPython(src) {
+    var re = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?''')|((?:[fFrRbB]{1,2})?(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(@[A-Za-z_][\w.]*)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var t = m[0], e = esc(t);
+      if (m[1]) out += '<span class="tk-c">' + e + '</span>';
+      else if (m[2] || m[3]) out += '<span class="tk-s">' + e + '</span>';
+      else if (m[4]) out += '<span class="tk-d">' + e + '</span>';
+      else if (m[5]) out += '<span class="tk-n">' + e + '</span>';
+      else if (KEYWORDS.has(t)) out += '<span class="tk-k">' + e + '</span>';
+      else if (BUILTINS.has(t)) out += '<span class="tk-b">' + e + '</span>';
+      else if (src.charAt(re.lastIndex) === '(') out += '<span class="tk-f">' + e + '</span>';
+      else out += e;
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  document.querySelectorAll('figure.codeblock').forEach(function (fig) {
+    var code = fig.querySelector('code');
+    var raw = code.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
+    code.innerHTML = highlightPython(raw);
+    var btn = fig.querySelector('button.copy');
+    btn.addEventListener('click', function () {
+      var done = function (msg) {
+        btn.textContent = msg;
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+      } else {
+        done('Copy failed');
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------
+     MathJax helper (safe to call before the library has loaded)
+  ------------------------------------------------------------ */
+  function typeset(el) {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([el]).catch(function () {});
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Exercise: reveal / hide solution
+  ------------------------------------------------------------ */
+  var revealBtn = document.getElementById('reveal-btn');
+  var revealPanel = document.getElementById('reveal-panel');
+  revealBtn.addEventListener('click', function () {
+    var opening = revealPanel.hidden;
+    revealPanel.hidden = !opening;
+    revealBtn.setAttribute('aria-expanded', String(opening));
+    revealBtn.textContent = opening ? 'Hide solution & walkthrough' : 'Reveal solution & walkthrough';
+    if (opening) typeset(revealPanel);
+  });
+
+  /* ------------------------------------------------------------
+     Quiz
+  ------------------------------------------------------------ */
+  var QUIZ = [
+    {
+      id: 'q1',
+      stem: 'A double-precision (<code>complex128</code>) statevector simulation of 28 qubits stores one complex amplitude per basis state. Roughly how much memory does the state itself need?',
+      options: [
+        { text: '256 MiB', correct: false,
+          why: '<p>$2^{28}$ bytes is 256 MiB, which would be right only if each amplitude took <em>one byte</em>. A complex double takes 16 bytes, so the memory is 16 times larger.</p>' },
+        { text: '2 GiB', correct: false,
+          why: '<p>2 GiB is the 28-qubit figure for <em>single</em> precision (8 bytes per amplitude), as in Problem 1(c). The question specifies double precision, which doubles it.</p>' },
+        { text: '4 GiB', correct: true,
+          why: '<p>$M=16\\cdot2^{28}=2^{4}\\cdot2^{28}=2^{32}$ bytes $=4$ GiB. Each extra qubit doubles this, so 30 qubits need 16 GiB, matching the table in Section 2.2.</p>' },
+        { text: '16 GiB', correct: false,
+          why: '<p>16 GiB is the double-precision cost of <em>30</em> qubits. Two fewer qubits means a factor of $2^{2}=4$ less memory, so 28 qubits need 4 GiB.</p>' }
+      ]
+    },
+    {
+      id: 'q2',
+      stem: 'You must sample a 100-qubit GHZ circuit built only from $H$ and CNOT gates, ending in measurement. Which Aer method is the right tool?',
+      options: [
+        { text: '<code>statevector</code>', correct: false,
+          why: '<p>A 100-qubit statevector needs $16\\cdot2^{100}$ bytes, many orders of magnitude beyond any computer. Exact amplitudes are unnecessary here anyway.</p>' },
+        { text: '<code>density_matrix</code>', correct: false,
+          why: '<p>This is even more expensive than the statevector, at $4^{100}$ entries. It is only worth using for exact noisy evolution of about a dozen qubits.</p>' },
+        { text: '<code>stabilizer</code>', correct: true,
+          why: '<p>$H$ and CNOT are Clifford gates and the measurements are in the computational basis, so by the Gottesman&ndash;Knill theorem the circuit can be simulated in polynomial time with about $n^2$ bits of state. That is why Lab 4.1 can sample 100-qubit GHZ states in milliseconds. (<code>matrix_product_state</code> would also work here because GHZ has low entanglement.)</p>' },
+        { text: '<code>unitary</code>', correct: false,
+          why: '<p>The unitary method builds the full $2^n\\times2^n$ matrix of the circuit, which is far worse than a statevector. It is meant for small circuits whose unitary you want to inspect.</p>' }
+      ]
+    },
+    {
+      id: 'q3',
+      stem: 'A qubit prepared in $\\ket{1}$ idles for exactly one relaxation time, $t=T_1$, in an amplitude-damping channel. What population remains in $\\ket{1}$?',
+      options: [
+        { text: '$0.50$', correct: false,
+          why: '<p>0.50 is the population after one <em>half-life</em>, $t=T_1\\ln2\\approx0.69\\,T_1$. $T_1$ is the $1/e$ time, not the half-life.</p>' },
+        { text: '$e^{-1}\\approx0.37$', correct: true,
+          why: '<p>Excited-state population decays as $e^{-t/T_1}$, so at $t=T_1$ it is $e^{-1}\\approx0.368$. The decay probability is $\\gamma=1-e^{-1}\\approx0.63$, as in Problem 2 where $t=T_1/2$ gave 0.607 remaining.</p>' },
+        { text: '$1-e^{-1}\\approx0.63$', correct: false,
+          why: '<p>0.63 is $\\gamma$, the probability that the qubit has <em>decayed</em>. The population still in $\\ket{1}$ is the complement, $e^{-1}\\approx0.37$.</p>' },
+        { text: '$e^{-2}\\approx0.14$', correct: false,
+          why: '<p>0.14 would be the population at $t=2T_1$. Amplitude (coherence) decays as $e^{-t/2T_1}$, but that applies to superpositions, not to the population.</p>' }
+      ]
+    },
+    {
+      id: 'q4',
+      stem: 'Before sending a circuit to an IBM quantum processor with <code>SamplerV2</code>, why must you first transpile it to an ISA circuit?',
+      options: [
+        { text: 'Transpiling reduces the number of shots the job needs.', correct: false,
+          why: '<p>The shot count is set separately (for example with <code>default_shots</code>). Compilation changes gates, qubit placement and depth, not how many shots you request.</p>' },
+        { text: 'The device executes only its native gates on physically connected qubit pairs, and the primitive does not rewrite your circuit for you.', correct: true,
+          why: '<p>A hardware target has a fixed basis gate set and coupling map. Circuits that use other gates or non-adjacent two-qubit interactions are rejected, so you compile locally with <code>generate_preset_pass_manager(backend=backend, ...)</code>. Observables must also be mapped with <code>apply_layout</code> when you use the estimator.</p>' },
+        { text: 'Transpiling switches on error mitigation for the job.', correct: false,
+          why: '<p>Suppression and mitigation are controlled through the primitive\'s options (for example <code>dynamical_decoupling</code> and <code>twirling</code>), not by the compilation step. In local testing mode they are not applied at all.</p>' },
+        { text: 'Transpiling converts bitstring counts into expectation values.', correct: false,
+          why: '<p>Counts come from the Sampler and expectation values from the Estimator. The transpiler only rewrites circuits and has no role in post-processing results.</p>' }
+      ]
+    }
+  ];
+
+  var quizRoot = document.getElementById('quiz');
+  var scoreEl = document.getElementById('score');
+  var results = {};
+
+  function updateScore() {
+    var n = 0;
+    QUIZ.forEach(function (q) { if (results[q.id]) n += 1; });
+    scoreEl.textContent = 'Correct so far: ' + n + ' of ' + QUIZ.length;
+  }
+
+  QUIZ.forEach(function (q, qi) {
+    var fs = document.createElement('fieldset');
+    fs.className = 'q-card';
+
+    var html = '<legend>Question ' + (qi + 1) + ' of ' + QUIZ.length + '</legend>';
+    html += '<p class="q-stem">' + q.stem + '</p>';
+    q.options.forEach(function (o, oi) {
+      var inputId = q.id + '-opt-' + oi;
+      html += '<label class="q-option" for="' + inputId + '">' +
+              '<input type="radio" id="' + inputId + '" name="' + q.id + '" value="' + oi + '">' +
+              '<span>' + o.text + '</span></label>';
+    });
+    html += '<div class="q-actions"><button type="button" class="btn">Check answer</button></div>';
+    html += '<div class="q-explain" role="status" aria-live="polite"></div>';
+    fs.innerHTML = html;
+    quizRoot.appendChild(fs);
+
+    var box = fs.querySelector('.q-explain');
+    var btn = fs.querySelector('button.btn');
+
+    function clearFeedback() {
+      fs.querySelectorAll('.q-option').forEach(function (l) { l.classList.remove('is-correct', 'is-wrong'); });
+      box.className = 'q-explain';
+      box.innerHTML = '';
+    }
+
+    fs.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.type === 'radio') {
+        clearFeedback();
+        delete results[q.id];
+        updateScore();
+      }
+    });
+
+    btn.addEventListener('click', function () {
+      var sel = fs.querySelector('input[type="radio"]:checked');
+      clearFeedback();
+      if (!sel) {
+        box.className = 'q-explain is-warn';
+        box.innerHTML = '<p class="q-verdict">No answer selected.</p><p>Pick one option, then press Check answer.</p>';
+        return;
+      }
+      var opt = q.options[Number(sel.value)];
+      sel.closest('.q-option').classList.add(opt.correct ? 'is-correct' : 'is-wrong');
+      box.className = 'q-explain ' + (opt.correct ? 'is-correct' : 'is-wrong');
+      box.innerHTML = '<p class="q-verdict">' + (opt.correct ? 'Correct.' : 'Incorrect.') + '</p>' + opt.why;
+      results[q.id] = opt.correct;
+      updateScore();
+      typeset(box);
+    });
+  });
+})();
+</script>
+</body>
+</html>
